@@ -1,0 +1,59 @@
+/*
+ * BilimClass Unofficial Android Client
+ * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
+ * Room entities: offline cache + local homework state. Official APK is not modified or decompiled.
+ */
+package com.github.kirillmorti.bilimclass.data.local.db
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "lessons")
+data class LessonEntity(
+    @PrimaryKey val scheduleUuid: String,
+    val subjectId: String? = null,
+    val title: String = "",
+    val type: String = "regular",
+    val maxScore: Double? = null,
+    val theme: String? = null,
+    val teacher: String? = null,
+    val cabinet: String? = null,
+    val homework: String? = null,
+    val hasFiles: Boolean = false,
+    val hasBooks: Boolean = false,
+    val date: String? = null,
+    val timeStart: String? = null,
+    val timeEnd: String? = null,
+)
+
+@Entity(tableName = "marks")
+data class MarkEntity(
+    @PrimaryKey val scheduleUuid: String,
+    val subjectId: String? = null,
+    val attendance: String? = null,
+    val formattedScore: String? = null,
+    val regularValue: Double? = null,
+    val regularFormatted: String? = null,
+    val regularMax: Double? = null,
+    val regularComment: String? = null,
+    val sorValue: Double? = null,
+    val sorFormatted: String? = null,
+    val sorMax: Double? = null,
+    val sorComment: String? = null,
+    val sochValue: Double? = null,
+    val sochFormatted: String? = null,
+    val sochMax: Double? = null,
+    val sochComment: String? = null,
+    val poValue: Double? = null,
+    val poFormatted: String? = null,
+    val poMax: Double? = null,
+    val poComment: String? = null,
+    val comment: String? = null,
+)
+
+@Entity(tableName = "homework_state")
+data class HomeworkEntity(
+    @PrimaryKey val scheduleUuid: String,
+    val done: Boolean = false,
+    val doneAt: Long? = null,
+)

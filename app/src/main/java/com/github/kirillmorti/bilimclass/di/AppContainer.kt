@@ -1,0 +1,51 @@
+/*
+ * BilimClass Unofficial Android Client
+ * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
+ * Manual DI container (easy to replace with Hilt/Koin). Official APK untouched.
+ */
+package com.github.kirillmorti.bilimclass.di
+
+import android.content.Context
+import com.github.kirillmorti.bilimclass.data.local.db.AppDatabase
+import com.github.kirillmorti.bilimclass.data.local.profile.LocalProfileStore
+import com.github.kirillmorti.bilimclass.data.local.secure.SessionManager
+import com.github.kirillmorti.bilimclass.data.remote.BilimClassApiImpl
+import com.github.kirillmorti.bilimclass.data.remote.TokenRefresher
+import com.github.kirillmorti.bilimclass.data.remote.createAuthenticatedClient
+import com.github.kirillmorti.bilimclass.data.remote.createUnauthenticatedClient
+import com.github.kirillmorti.bilimclass.data.repository.BilimClassRepositoryImpl
+import com.github.kirillmorti.bilimclass.data.repository.SettingsRepositoryImpl
+import com.github.kirillmorti.bilimclass.domain.repository.BilimClassRepository
+import com.github.kirillmorti.bilimclass.domain.repository.SettingsRepository
+import com.github.kirillmorti.bilimclass.domain.usecase.LogoutUseCase
+import com.github.kirillmorti.bilimclass.domain.usecase.LoginUseCase
+import com.github.kirillmorti.bilimclass.domain.usecase.ObserveAnalyticsUseCase
+import com.github.kirillmorti.bilimclass.domain.usecase.ObserveDiaryUseCase
+import com.github.kirillmorti.bilimclass.domain.usecase.ObserveRadarUseCase
+import com.github.kirillmorti.bilimclass.domain.usecase.ObserveScheduleUseCase
+import com.github.kirillmorti.bilimclass.domain.usecase.SetHomeworkDoneUseCase
+import com.github.kirillmorti.bilimclass.domain.usecase.SyncUseCase
+
+class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
+    val session: SessionManager = SessionManager(appContext)
+    val localProfile: LocalProfileStore = LocalProfileStore(appContext)
+    private val refresher = TokenRefresher(session)
+    private val plainClient = createUnauthenticatedClient()
+    private val authClient = createAuthenticatedClient(session, refresher)
+    private val api = BilimClassApiImpl(authClient, plainClient, session)
+    private val database = AppDatabase.get(appContext)
+
+    val repository: BilimClassRepository = BilimClassRepositoryImpl(api, database, session)
+    val settings: SettingsRepository = SettingsRepositoryImpl(appContext)
+
+    val loginUseCase = LoginUseCase(repository)
+    val logoutUseCase = LogoutUseCase(repository)
+    val syncUseCase = SyncUseCase(repository)
+    val observeDiary = ObserveDiaryUseCase(repository)
+    val observeSchedule = ObserveScheduleUseCase(repository)
+    val observeRadar = ObserveRadarUseCase(repository)
+    val observeAnalytics = ObserveAnalyticsUseCase(observeDiary, repository)
+    val setHomeworkDone = SetHomeworkDoneUseCase(repository)
+}

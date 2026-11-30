@@ -1,0 +1,38 @@
+/*
+ * BilimClass Unofficial Android Client
+ * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
+ * Domain repository contracts. Official APK is not modified or decompiled.
+ */
+package com.github.kirillmorti.bilimclass.domain.repository
+
+import com.github.kirillmorti.bilimclass.core.designsystem.AppShapeStyle
+import com.github.kirillmorti.bilimclass.core.designsystem.ThemeMode
+import com.github.kirillmorti.bilimclass.core.designsystem.ThemeSettings
+import com.github.kirillmorti.bilimclass.domain.model.Lesson
+import com.github.kirillmorti.bilimclass.domain.model.Mark
+import com.github.kirillmorti.bilimclass.data.remote.dto.UserDto
+import com.github.kirillmorti.bilimclass.domain.model.SessionInfo
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import java.time.LocalDate
+
+interface BilimClassRepository {
+    fun observeLessons(): Flow<List<Lesson>>
+    fun observeMarks(): Flow<List<Mark>>
+    suspend fun sync(from: LocalDate, to: LocalDate): Result<Unit>
+    suspend fun login(login: String, password: String): Result<SessionInfo>
+    suspend fun logout()
+    suspend fun setHomeworkDone(uuid: String, done: Boolean)
+    fun observeHomeworkDone(uuid: String): Flow<Boolean>
+    fun observeHomeworkStates(): Flow<Map<String, Boolean>>
+    fun session(): SessionInfo
+    suspend fun profile(): UserDto?
+}
+
+interface SettingsRepository {
+    fun observeTheme(): StateFlow<ThemeSettings>
+    suspend fun setThemeMode(mode: ThemeMode)
+    suspend fun setAmoled(enabled: Boolean)
+    suspend fun setTextScale(scale: Float)
+    suspend fun setShapeStyle(style: AppShapeStyle)
+}

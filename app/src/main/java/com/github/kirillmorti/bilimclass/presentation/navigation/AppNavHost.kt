@@ -1,0 +1,292 @@
+/*
+ * BilimClass Unofficial Android Client
+ * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
+ * Navigation graph with animated tab switching. Official APK untouched.
+ */
+package com.github.kirillmorti.bilimclass.presentation.navigation
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.github.kirillmorti.bilimclass.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.github.kirillmorti.bilimclass.domain.model.SessionInfo
+import com.github.kirillmorti.bilimclass.presentation.about.AboutScreen
+import com.github.kirillmorti.bilimclass.presentation.analytics.AnalyticsScreen
+import com.github.kirillmorti.bilimclass.presentation.auth.AuthScreen
+import com.github.kirillmorti.bilimclass.presentation.growth.GrowthScreen
+import com.github.kirillmorti.bilimclass.presentation.home.HomeScreen
+import com.github.kirillmorti.bilimclass.presentation.schedule.ScheduleScreen
+import com.github.kirillmorti.bilimclass.presentation.settings.SettingsScreen
+import com.github.kirillmorti.bilimclass.presentation.subjectdetail.SubjectDetailScreen
+import com.github.kirillmorti.bilimclass.presentation.subjects.SubjectsScreen
+import com.github.kirillmorti.bilimclass.presentation.tools.ToolsScreen
+import com.github.kirillmorti.bilimclass.presentation.ocr.OcrScreen
+import com.github.kirillmorti.bilimclass.presentation.books.BooksScreen
+
+private data class Tab(val route: String, val titleRes: Int, val icon: ImageVector)
+
+private val tabs = listOf(
+    Tab("home", R.string.tab_home, Icons.Rounded.Home),
+    Tab("schedule", R.string.tab_schedule, Icons.Rounded.CalendarMonth),
+    Tab("subjects", R.string.tab_subjects, Icons.Rounded.School),
+    Tab("analytics", R.string.tab_analytics, Icons.Rounded.BarChart),
+    Tab("growth", R.string.tab_growth, Icons.Rounded.TrendingUp),
+    Tab("tools", R.string.tab_tools, Icons.Rounded.AutoAwesome),
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppScaffold(
+    navController: NavHostController,
+    titleRes: Int,
+    showTopBar: Boolean = true,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    var currentRoute by remember { mutableStateOf(navController.currentBackStackEntry?.destination?.route) }
+    val backStack by navController.currentBackStackEntryAsState()
+    val route = backStack?.destination?.route
+    val isTab = tabs.any { it.route == route }
+
+    Scaffold(
+        topBar = {
+            if (false && showTopBar && isTab) {
+                TopAppBar(
+                    title = { Text(stringResource(titleRes), fontWeight = FontWeight.Bold) },
+                    actions = {
+                        IconButton({ navController.navigate("about") }) {
+                            Icon(Icons.Rounded.Info, "О разработчике")
+                        }
+                        IconButton({ navController.navigate("settings") }) {
+                            Icon(Icons.Rounded.Settings, "Настройки темы")
+                        }
+                    },
+                )
+            }
+        },
+        bottomBar = {
+            if (isTab) {
+                BilimNavBar(
+                    tabs = tabs,
+                    current = route,
+                    onSelect = { tab ->
+                        navController.navigate(tab.route) {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+        },
+    ) { padding -> content(padding) }
+}
+
+@Composable
+private fun BilimNavBar(
+    tabs: List<Tab>,
+    current: String?,
+    onSelect: (Tab) -> Unit,
+) {
+    SurfaceNavBar {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            tabs.forEach { tab ->
+                val selected = current == tab.route
+                val interaction = remember { MutableInteractionSource() }
+                val pillAlpha by animateFloatAsState(if (selected) 1f else 0f, animationSpec = tween(220), label = "alpha")
+                val pillScale by animateFloatAsState(if (selected) 1f else 0.85f, animationSpec = spring(stiffness = Spring.StiffnessMedium), label = "scale")
+                val iconTint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(20.dp))
+                        .clickable(interactionSource = interaction, indication = null) { onSelect(tab) }
+                        .padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(tab.icon, contentDescription = stringResource(tab.titleRes), tint = iconTint, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        stringResource(tab.titleRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SurfaceNavBar(content: @Composable () -> Unit) {
+    androidx.compose.material3.Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 3.dp,
+        shadowElevation = 8.dp,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+    ) {
+        content()
+    }
+}
+
+@Composable
+fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
+    val navController = rememberNavController()
+    NavHost(
+        navController = navController,
+        startDestination = if (session.loggedIn) "home" else "auth",
+        enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 6 } },
+        exitTransition = { fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { -it / 6 } },
+        popEnterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { -it / 6 } },
+        popExitTransition = { fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { it / 6 } },
+    ) {
+        composable("auth") {
+            AuthScreen(
+                factory = factory,
+                onSuccess = {
+                    navController.navigate("home") { popUpTo("auth") { inclusive = true } }
+                },
+            )
+        }
+        composable("home") {
+            AppScaffold(navController, R.string.tab_home) { padding ->
+                HomeScreen(factory, Modifier.padding(padding))
+            }
+        }
+        composable("schedule") {
+            AppScaffold(navController, R.string.title_schedule) { padding ->
+                ScheduleScreen(factory, Modifier.padding(padding))
+            }
+        }
+        composable("subjects") {
+            AppScaffold(navController, R.string.title_subjects) { padding ->
+                SubjectsScreen(factory, onSubjectClick = { id -> navController.navigate("subject/$id") }, modifier = Modifier.padding(padding))
+            }
+        }
+        composable("subject/{subjectId}") { backStack ->
+            val id = backStack.arguments?.getString("subjectId").orEmpty()
+            SubjectDetailScreen(factory = factory, subjectId = id, onBack = { navController.popBackStack() }, modifier = Modifier.fillMaxSize())
+        }
+        composable("analytics") {
+            AppScaffold(navController, R.string.title_analytics) { padding ->
+                AnalyticsScreen(factory, Modifier.padding(padding))
+            }
+        }
+        composable("growth") {
+            AppScaffold(navController, R.string.title_growth) { padding ->
+                GrowthScreen(factory, Modifier.padding(padding))
+            }
+        }
+        composable("tools") {
+            AppScaffold(navController, R.string.title_tools) { padding ->
+                ToolsScreen(
+                    onOcr = { navController.navigate("ocr") },
+                    onBooks = { navController.navigate("books") },
+                    modifier = Modifier.padding(padding),
+                )
+            }
+        }
+        composable("ocr") {
+            AppScaffold(navController, R.string.title_ocr, showTopBar = false) { padding ->
+                OcrScreen(Modifier.padding(padding))
+            }
+        }
+        composable("books") {
+            AppScaffold(navController, R.string.title_books, showTopBar = false) { padding ->
+                BooksScreen(Modifier.padding(padding))
+            }
+        }
+        composable("about") {
+            AppScaffold(navController, R.string.title_about, showTopBar = false) { padding ->
+                AboutScreen(Modifier.padding(padding))
+            }
+        }
+        composable("settings") {
+            AppScaffold(navController, R.string.title_settings, showTopBar = false) { padding ->
+                SettingsScreen(
+                    factory = factory,
+                    modifier = Modifier.padding(padding),
+                    onLoggedOut = {
+                        navController.navigate("auth") { popUpTo("settings") { inclusive = true } }
+                    },
+                )
+            }
+        }
+    }
+}

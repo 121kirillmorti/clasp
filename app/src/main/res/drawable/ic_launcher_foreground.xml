@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Кирилл (121kirillmorti) — https://github.com/121kirillmorti -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28 C42,22 28,24 22,28 L22,74 C30,70 42,68 54,74 C66,68 78,70 86,74 L86,28 C80,24 66,22 54,28 Z M57,30 L57,70 L54,71 L51,70 L51,30 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2" />
+</vector>

@@ -1,0 +1,77 @@
+/*
+ * BilimClass Unofficial Android Client
+ * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
+ * Room DAOs. Official APK is not modified or decompiled.
+ */
+package com.github.kirillmorti.bilimclass.data.local.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface LessonDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(items: List<LessonEntity>)
+
+    @Query("SELECT * FROM lessons ORDER BY date ASC, timeStart ASC")
+    fun observeAll(): Flow<List<LessonEntity>>
+
+    @Query("SELECT * FROM lessons WHERE date BETWEEN :from AND :to ORDER BY date ASC, timeStart ASC")
+    fun observeRange(from: String, to: String): Flow<List<LessonEntity>>
+
+    @Query("SELECT * FROM lessons WHERE lower(type) = 'sor' ORDER BY date ASC")
+    fun observeSor(): Flow<List<LessonEntity>>
+
+    @Query("SELECT * FROM lessons")
+    suspend fun allOnce(): List<LessonEntity>
+
+    @Query("DELETE FROM lessons WHERE date < :from")
+    suspend fun deleteOlderThan(from: String)
+
+    @Query("DELETE FROM lessons")
+    suspend fun clear()
+}
+
+@Dao
+interface MarkDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(items: List<MarkEntity>)
+
+    @Query("SELECT * FROM marks")
+    fun observeAll(): Flow<List<MarkEntity>>
+
+    @Query("SELECT * FROM marks WHERE scheduleUuid = :uuid")
+    fun observeByUuid(uuid: String): Flow<MarkEntity?>
+
+    @Query("DELETE FROM marks WHERE scheduleUuid NOT IN (:keep)")
+    suspend fun deleteExcept(keep: List<String>)
+
+    @Query("DELETE FROM marks")
+    suspend fun clear()
+}
+
+@Dao
+interface HomeworkDao {
+    @Query("SELECT done FROM homework_state WHERE scheduleUuid = :uuid")
+    fun observeDone(uuid: String): Flow<Boolean?>
+
+    data class DoneFlag(val scheduleUuid: String, val done: Boolean)
+
+    @Query("SELECT scheduleUuid, done FROM homework_state")
+    fun observeAllFlags(): Flow<List<DoneFlag>>
+
+    @Query("SELECT scheduleUuid FROM homework_state WHERE done = 0")
+    fun observePendingUuids(): Flow<List<String>>
+
+    @Query("UPDATE homework_state SET done = :done, doneAt = :at WHERE scheduleUuid = :uuid")
+    suspend fun update(uuid: String, done: Boolean, at: Long?)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(entity: HomeworkEntity)
+
+    @Query("DELETE FROM homework_state")
+    suspend fun clear()
+}

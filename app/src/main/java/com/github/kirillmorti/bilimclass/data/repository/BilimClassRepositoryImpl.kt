@@ -1,0 +1,113 @@
+/*
+ * BilimClass Unofficial Android Client
+ * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
+ * Offline-first repository: network → Room → StateFlow. Official APK is not modified or decompiled.
+ */
+package com.github.kirillmorti.bilimclass.data.repository
+
+import com.github.kirillmorti.bilimclass.data.local.db.AppDatabase
+import com.github.kirillmorti.bilimclass.data.local.db.HomeworkEntity
+import com.github.kirillmorti.bilimclass.data.local.secure.SessionManager
+import com.github.kirillmorti.bilimclass.data.mapper.toDomain
+import com.github.kirillmorti.bilimclass.data.mapper.toEntity
+import com.github.kirillmorti.bilimclass.data.mapper.toLessonEntities
+import com.github.kirillmorti.bilimclass.data.remote.BilimClassApi
+import com.github.kirillmorti.bilimclass.data.remote.dto.LoginRequestDto
+import com.github.kirillmorti.bilimclass.domain.model.Lesson
+import com.github.kirillmorti.bilimclass.domain.model.Mark
+import com.github.kirillmorti.bilimclass.domain.model.SessionInfo
+import com.github.kirillmorti.bilimclass.domain.repository.BilimClassRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+private val BILIM_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+class BilimClassRepositoryImpl(
+    private val api: BilimClassApi,
+    private val db: AppDatabase,
+    private val session: SessionManager,
+) : BilimClassRepository {
+
+    override fun observeLessons(): Flow<List<Lesson>> =
+        db.lessonDao().observeAll().map { list -> list.map { it.toDomain() } }
+
+    override fun observeMarks(): Flow<List<Mark>> =
+        db.markDao().observeAll().map { list -> list.map { it.toDomain() } }
+
+    override suspend fun sync(from: LocalDate, to: LocalDate): Result<Unit> = runCatching {
+        // Сервер ждёт dd.MM.yyyy; API сам разбивает диапазон на недели.
+        val fromRaw = from.format(BILIM_DATE)
+        val toRaw = to.format(BILIM_DATE)
+
+        val lessons = api.schedule(fromRaw, toRaw).pickDays().toLessonEntities()
+        val marks = api.marks(fromRaw, toRaw).pickMarks().map { (key, dto) -> dto.toEntity(key) }
+
+        db.lessonDao().upsertAll(lessons)
+        db.markDao().upsertAll(marks)
+        // В Room даты лежат в ISO (yyyy-MM-dd), а fromRaw — dd.MM.yyyy.
+        db.lessonDao().deleteOlderThan(from.format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE))
+        if (marks.isNotEmpty()) db.markDao().deleteExcept(marks.map { it.scheduleUuid })
+        // С cached данными работает весь UI, даже если следующая sync упадёт.
+    }
+
+    override suspend fun login(login: String, password: String): Result<SessionInfo> = runCatching {
+        val request = LoginRequestDto(login = login.trim(), password = password)
+        val (body, _) = api.login(request)
+        if (body.success == false || !body.errorText().isNullOrBlank()) {
+            throw IllegalStateException(body.errorText() ?: "Неверный логин или пароль")
+        }
+        if (!session.isLoggedIn()) {
+            throw IllegalStateException("Сервер не вернул токен или cookie — проверьте заголовки в ApiConfig")
+        }
+        // Подтягиваем профиль, чтобы сохранить имя, школу и класс (login-ответ их не отдаёт).
+        api.profile()?.let { profile ->
+            session.saveLogin(profile.displayName() ?: profile.firstNameValue() ?: session.login())
+            session.saveContext(
+                role = profile.roleName() ?: session.role(),
+                schoolId = profile.schoolId() ?: session.schoolId(),
+                groupId = profile.groupId() ?: session.groupId(),
+                eduYear = profile.eduYearValue() ?: session.eduYear(),
+                userId = profile.userId() ?: session.userId(),
+                studentUserId = profile.studentUserId() ?: session.studentUserId(),
+                studentSchoolUuid = profile.studentSchoolUuid() ?: session.studentSchoolUuid(),
+                studentGroupUuid = profile.studentGroupUuid() ?: session.studentGroupUuid(),
+                chatToken = profile.chatTokenValue() ?: session.chatToken(),
+            )
+            session.saveProfile(
+                displayName = profile.displayName(),
+                schoolName = profile.schoolNameValue(),
+                className = profile.groupNameValue(),
+            )
+        }
+        session.sessionInfo()
+    }
+
+    override suspend fun logout() {
+        session.clear()
+        db.lessonDao().clear()
+        db.markDao().clear()
+        db.homeworkDao().clear()
+    }
+
+    override suspend fun setHomeworkDone(uuid: String, done: Boolean) {
+        // INSERT ... REPLACE, потому что строки для ещё не отмеченных уроков в БД нет.
+        db.homeworkDao().insert(
+            HomeworkEntity(
+                scheduleUuid = uuid,
+                done = done,
+                doneAt = if (done) System.currentTimeMillis() else null,
+            ),
+        )
+    }
+
+    override fun observeHomeworkDone(uuid: String): Flow<Boolean> =
+        db.homeworkDao().observeDone(uuid).map { it == true }
+
+    override fun observeHomeworkStates(): Flow<Map<String, Boolean>> =
+        db.homeworkDao().observeAllFlags().map { flags -> flags.associate { it.scheduleUuid to it.done } }
+
+    override fun session(): SessionInfo = session.sessionInfo()
+    override suspend fun profile(): com.github.kirillmorti.bilimclass.data.remote.dto.UserDto? = api.profile()
+}

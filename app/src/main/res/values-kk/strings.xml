@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- clasp — Кирилл (121kirillmorti) — https://github.com/121kirillmorti -->
+<resources>
+    <string name="app_name">clasp</string>
+    <string name="widget_description">Ең жақын сабақ және пәндер бойынша прогресс</string>
+    <string name="developer_credit">Әзірлеуші: Кирилл (121kirillmorti)</string>
+    <string name="tab_home">Басты</string>
+    <string name="tab_schedule">Кесте</string>
+    <string name="tab_subjects">Пәндер</string>
+    <string name="tab_analytics">Аналитика</string>
+    <string name="tab_growth">Өсу</string>
+    <string name="tab_tools">Құралдар</string>
+    <string name="title_schedule">Кесте</string>
+    <string name="title_subjects">Пәндер</string>
+    <string name="title_analytics">Аналитика</string>
+    <string name="title_growth">Өсу</string>
+    <string name="title_tools">Құралдар</string>
+    <string name="lang_ru">Орысша</string>
+    <string name="lang_kk">Қазақша</string>
+    <string name="language_title">Тіл</string>
+    <string name="title_ocr">Мәтінді тану</string>
+    <string name="title_books">Кітапты жүктеу</string>
+    <string name="title_about">Қолданба туралы</string>
+    <string name="title_settings">Тақырып</string>
+</resources>

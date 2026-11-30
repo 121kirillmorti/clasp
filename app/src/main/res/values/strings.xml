@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Кирилл (121kirillmorti) — https://github.com/121kirillmorti -->
+<resources>
+    <string name="app_name">clasp</string>
+    <string name="widget_description">Ближайший урок и прогресс по предметам</string>
+    <string name="developer_credit">Разработчик: Кирилл (121kirillmorti)</string>
+    <string name="tab_home">Главная</string>
+    <string name="tab_schedule">Расписание</string>
+    <string name="tab_subjects">Предметы</string>
+    <string name="tab_analytics">Аналитика</string>
+    <string name="tab_growth">Рост</string>
+    <string name="tab_tools">Инструменты</string>
+    <string name="title_schedule">Расписание</string>
+    <string name="title_subjects">Предметы</string>
+    <string name="title_analytics">Аналитика</string>
+    <string name="title_growth">Рост</string>
+    <string name="title_tools">Инструменты</string>
+    <string name="lang_ru">Русский</string>
+    <string name="lang_kk">Қазақша</string>
+    <string name="language_title">Язык / Тіл</string>
+    <string name="title_ocr">Распознать текст</string>
+    <string name="title_books">Скачать книгу</string>
+    <string name="title_about">О приложении</string>
+    <string name="title_settings">Тема</string>
+</resources>
