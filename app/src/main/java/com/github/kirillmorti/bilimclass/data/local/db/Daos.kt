@@ -75,3 +75,21 @@ interface HomeworkDao {
     @Query("DELETE FROM homework_state")
     suspend fun clear()
 }
+
+@Dao
+interface BookDao {
+    @Query("SELECT * FROM books ORDER BY importedAt DESC")
+    fun observeAll(): Flow<List<BookEntity>>
+
+    @Query("SELECT * FROM books WHERE id = :id")
+    fun observeById(id: String): Flow<BookEntity?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(book: BookEntity)
+
+    @Query("UPDATE books SET lastPage = :lastPage, progress = :progress WHERE id = :id")
+    suspend fun updateProgress(id: String, lastPage: Int, progress: Float)
+
+    @Query("DELETE FROM books WHERE id = :id")
+    suspend fun deleteById(id: String)
+}

@@ -5,6 +5,7 @@
  */
 package com.github.kirillmorti.bilimclass.presentation.navigation
 
+import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -66,6 +67,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -82,7 +85,10 @@ import com.github.kirillmorti.bilimclass.presentation.subjectdetail.SubjectDetai
 import com.github.kirillmorti.bilimclass.presentation.subjects.SubjectsScreen
 import com.github.kirillmorti.bilimclass.presentation.tools.ToolsScreen
 import com.github.kirillmorti.bilimclass.presentation.ocr.OcrScreen
+import com.github.kirillmorti.bilimclass.presentation.ocr.OCR_SOURCE_PDF
 import com.github.kirillmorti.bilimclass.presentation.books.BooksScreen
+import com.github.kirillmorti.bilimclass.presentation.books.BooksLibraryScreen
+import com.github.kirillmorti.bilimclass.presentation.books.PdfReaderScreen
 
 private data class Tab(val route: String, val titleRes: Int, val icon: ImageVector)
 
@@ -258,19 +264,60 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
                 ToolsScreen(
                     onOcr = { navController.navigate("ocr") },
                     onBooks = { navController.navigate("books") },
+                    onBooksLibrary = { navController.navigate("books_library") },
                     modifier = Modifier.padding(padding),
                 )
             }
         }
         composable("ocr") {
             AppScaffold(navController, R.string.title_ocr, showTopBar = false) { padding ->
-                OcrScreen(Modifier.padding(padding))
+                OcrScreen(modifier = Modifier.padding(padding))
+            }
+        }
+        // PDF → OCR: страница отрендерена в файл кэша и распознаётся автоматически.
+        composable(
+            route = "ocr?path={path}&page={page}",
+            arguments = listOf(
+                navArgument("path") { type = NavType.StringType },
+                navArgument("page") { type = NavType.IntType; defaultValue = 1 },
+            ),
+        ) { backStack ->
+            val path = backStack.arguments?.getString("path")
+            val page = backStack.arguments?.getInt("page") ?: 1
+            AppScaffold(navController, R.string.title_ocr, showTopBar = false) { padding ->
+                OcrScreen(
+                    modifier = Modifier.padding(padding),
+                    imagePath = path,
+                    page = page,
+                    source = OCR_SOURCE_PDF,
+                )
             }
         }
         composable("books") {
             AppScaffold(navController, R.string.title_books, showTopBar = false) { padding ->
                 BooksScreen(Modifier.padding(padding))
             }
+        }
+        composable("books_library") {
+            AppScaffold(navController, R.string.title_books_library, showTopBar = false) { padding ->
+                BooksLibraryScreen(
+                    onOpenBook = { id -> navController.navigate("pdf_reader/$id") },
+                    onDownload = { navController.navigate("books") },
+                    onRecognizePhoto = { navController.navigate("ocr") },
+                    modifier = Modifier.padding(padding),
+                )
+            }
+        }
+        composable("pdf_reader/{bookId}") { backStack ->
+            val bookId = backStack.arguments?.getString("bookId").orEmpty()
+            PdfReaderScreen(
+                bookId = bookId,
+                onBack = { navController.popBackStack() },
+                onRecognize = { path, page ->
+                    navController.navigate("ocr?path=${Uri.encode(path)}&page=$page")
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
         composable("about") {
             AppScaffold(navController, R.string.title_about, showTopBar = false) { padding ->

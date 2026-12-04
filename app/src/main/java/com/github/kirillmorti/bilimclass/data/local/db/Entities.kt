@@ -57,3 +57,18 @@ data class HomeworkEntity(
     val done: Boolean = false,
     val doneAt: Long? = null,
 )
+
+/**
+ * Импортированная пользователем книга. PDF лежит в filesDir по пути [filePath],
+ * в APK/assets не попадает — в базе только метаданные.
+ */
+@Entity(tableName = "books")
+data class BookEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val filePath: String,
+    val pageCount: Int = 0,
+    val importedAt: Long = 0L,
+    val lastPage: Int = 1,
+    val progress: Float = 0f,
+)

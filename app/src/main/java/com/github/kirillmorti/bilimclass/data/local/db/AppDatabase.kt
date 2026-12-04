@@ -11,14 +11,15 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [LessonEntity::class, MarkEntity::class, HomeworkEntity::class],
-    version = 2,
+    entities = [LessonEntity::class, MarkEntity::class, HomeworkEntity::class, BookEntity::class],
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun lessonDao(): LessonDao
     abstract fun markDao(): MarkDao
     abstract fun homeworkDao(): HomeworkDao
+    abstract fun bookDao(): BookDao
 
     companion object {
         @Volatile
