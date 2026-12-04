@@ -57,7 +57,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.coil.compose)
-    implementation(libs.mlkit.text.recognition)
+    // Кириллица и казахский: ML Kit 16.0.1 имеет только латинскую модель, заменён на Tesseract.
+    implementation(libs.tesseract4android)
+    // Поворот фото по EXIF перед OCR.
+    implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
