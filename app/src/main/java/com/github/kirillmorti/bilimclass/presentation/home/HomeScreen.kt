@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,8 +57,8 @@ import com.github.kirillmorti.bilimclass.core.designsystem.ScoreMedallion
 import com.github.kirillmorti.bilimclass.core.designsystem.SectionTitle
 import com.github.kirillmorti.bilimclass.core.designsystem.StatPill
 import com.github.kirillmorti.bilimclass.core.designsystem.appShape
+import com.github.kirillmorti.bilimclass.R
 import com.github.kirillmorti.bilimclass.core.util.formatTime
-import com.github.kirillmorti.bilimclass.core.util.orPlaceholder
 import com.github.kirillmorti.bilimclass.core.util.pretty
 import com.github.kirillmorti.bilimclass.domain.model.DiarySubject
 import com.github.kirillmorti.bilimclass.domain.model.Lesson
@@ -446,8 +447,10 @@ private fun HomeLessonRow(number: Int, lesson: Lesson) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(lesson.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val cabinet = lesson.cabinet?.takeIf { it.isNotBlank() }
                 Text(
-                    "Каб. ${lesson.cabinet.orPlaceholder()}",
+                    if (cabinet == null) stringResource(R.string.cabinet_unspecified)
+                    else stringResource(R.string.cabinet_format, cabinet),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -482,10 +485,14 @@ private fun HomeworkPreviewCard(lessons: List<Lesson>) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                     Spacer(Modifier.width(8.dp))
                     Text(lesson.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    lesson.cabinet?.let {
-                        Box(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 8.dp, vertical = 2.dp)) {
-                            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        }
+                    val cabinet = lesson.cabinet?.takeIf { it.isNotBlank() }
+                    Box(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                        Text(
+                            if (cabinet == null) stringResource(R.string.cabinet_unspecified)
+                            else stringResource(R.string.cabinet_format, cabinet),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
                     }
                 }
                 lesson.homework?.takeIf { it.isNotBlank() }?.let {

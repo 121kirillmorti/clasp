@@ -48,6 +48,7 @@ import com.github.kirillmorti.bilimclass.core.designsystem.ExpressiveCapsule
 import com.github.kirillmorti.bilimclass.core.designsystem.SectionTitle
 import com.github.kirillmorti.bilimclass.core.util.pretty
 import com.github.kirillmorti.bilimclass.domain.model.AnalyticsSnapshot
+import com.github.kirillmorti.bilimclass.domain.usecase.GradeCalculator
 import com.github.kirillmorti.bilimclass.domain.usecase.ObserveAnalyticsUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -174,9 +175,9 @@ private fun SubjectRowsCard(snapshot: AnalyticsSnapshot) {
             Spacer(Modifier.height(8.dp))
             snapshot.perSubject.forEach { subject ->
                 val percent = subject.averagePercent ?: 0.0
-                val color = when {
-                    percent >= 85.0 -> MaterialTheme.colorScheme.tertiary
-                    percent >= 65.0 -> MaterialTheme.colorScheme.primary
+                val color = when (GradeCalculator.gradeFromPercent(percent)) {
+                    5 -> MaterialTheme.colorScheme.tertiary
+                    4 -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.error
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -213,9 +214,11 @@ private fun LessonRowsCard(snapshot: AnalyticsSnapshot) {
                     Spacer(Modifier.width(8.dp))
                     Text(subject.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Box(Modifier.clip(RoundedCornerShape(50)).background(
-                        if (percent >= 85.0) MaterialTheme.colorScheme.tertiaryContainer
-                        else if (percent >= 65.0) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.errorContainer
+                        when (GradeCalculator.gradeFromPercent(percent)) {
+                            5 -> MaterialTheme.colorScheme.tertiaryContainer
+                            4 -> MaterialTheme.colorScheme.primaryContainer
+                            else -> MaterialTheme.colorScheme.errorContainer
+                        }
                     ).padding(horizontal = 10.dp, vertical = 4.dp)) {
                         Text("${percent.pretty()}", style = MaterialTheme.typography.labelLarge)
                     }

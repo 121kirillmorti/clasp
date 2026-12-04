@@ -49,7 +49,7 @@ import com.github.kirillmorti.bilimclass.core.util.pretty
 import com.github.kirillmorti.bilimclass.domain.model.DiarySubject
 import com.github.kirillmorti.bilimclass.presentation.diary.DiaryViewModel
 import com.github.kirillmorti.bilimclass.domain.model.MarkValue
-import kotlin.math.roundToInt
+import com.github.kirillmorti.bilimclass.domain.usecase.GradeCalculator
 
 @Composable
 fun SubjectsScreen(
@@ -63,8 +63,10 @@ fun SubjectsScreen(
     var filter by remember { mutableStateOf("Все") }
 
     val filtered = when (filter) {
-        "Сильные" -> state.subjects.filter { (it.averagePercent ?: 0.0) >= 85.0 }
-        "Зона роста" -> state.subjects.filter { (it.averagePercent ?: 100.0) < 65.0 }
+        "Сильные" -> state.subjects.filter { GradeCalculator.gradeFromPercent(it.averagePercent) == 5 }
+        "Зона роста" -> state.subjects.filter { subject ->
+            GradeCalculator.gradeFromPercent(subject.averagePercent)?.let { it < 4 } == true
+        }
         else -> state.subjects
     }
 
@@ -96,10 +98,10 @@ fun SubjectsScreen(
 @Composable
 private fun SubjectListCard(subject: DiarySubject, onClick: () -> Unit) {
     val percent = subject.averagePercent
-    val grade = percent?.let { (it / 20.0).roundToInt().coerceIn(2, 5) }
-    val deltaColor = when {
-        (percent ?: 0.0) >= 85.0 -> MaterialTheme.colorScheme.tertiary
-        (percent ?: 0.0) >= 65.0 -> MaterialTheme.colorScheme.primary
+    val grade = GradeCalculator.gradeFromPercent(percent)
+    val deltaColor = when (grade) {
+        5 -> MaterialTheme.colorScheme.tertiary
+        4 -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.error
     }
     Card(

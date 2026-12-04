@@ -22,4 +22,77 @@
     <string name="title_books">Скачать книгу</string>
     <string name="title_about">О приложении</string>
     <string name="title_settings">Тема</string>
+
+    <!-- расписание: кабинет и даты -->
+    <string name="cabinet_unspecified">Кабинет не указан</string>
+    <string name="cabinet_format">Каб. %1$s</string>
+    <string name="schedule_today_marker"> · сегодня</string>
+    <string name="schedule_selected_day">%1$s, %2$d %3$s</string>
+
+    <!-- OCR (Tesseract rus+kaz) -->
+    <string name="ocr_headline">Распознать текст со страницы</string>
+    <string name="ocr_description">Сфотографируйте страницу учебника или выберите фото из галереи. Текст можно скопировать, поделиться им и отправить нейросети для получения ответов.</string>
+    <string name="ocr_pick_photo">Выбрать фото</string>
+    <string name="ocr_take_photo">Снять фото</string>
+    <string name="ocr_copy">Копировать</string>
+    <string name="ocr_share">Поделиться</string>
+    <string name="ocr_show_json">Показать JSON</string>
+    <string name="ocr_share_title">Поделиться текстом</string>
+    <string name="ocr_json_title">JSON-запрос</string>
+    <string name="ocr_close">Закрыть</string>
+    <string name="ocr_clipboard_label">Распознанный текст</string>
+    <string name="ocr_not_recognized">Текст не распознан, попробуйте сфотографировать ровнее и ярче</string>
+    <string name="ocr_default_request">Реши задание по шагам и объясни каждое преобразование</string>
+    <string name="ocr_error">Ошибка распознавания текста</string>
+    <string name="ocr_init_error">Не удалось инициализировать Tesseract (rus+kaz)</string>
+    <string name="ocr_decode_error">Не удалось прочитать изображение</string>
+
+    <!-- books: встроенный браузер для скачивания книг -->
+    <string name="books_title">Скачать книгу / учебник</string>
+    <string name="books_description">Введите адрес сайта с книгой. Нажмите «Открыть», затем на ссылке для скачивания — файл сохранится в папку «Загрузки».</string>
+    <string name="books_url_label">Адрес сайта</string>
+    <string name="books_open">Открыть</string>
+    <string name="books_retry">Повторить</string>
+    <string name="books_error">Не удалось загрузить страницу</string>
+    <string name="books_loading">Загрузка…</string>
+
+    <!-- books: библиотека импортированных PDF -->
+    <string name="title_books_library">Книжная полка</string>
+    <string name="books_library_description">Импортируйте PDF-книгу, читайте её и распознавайте текст со страниц.</string>
+    <string name="books_import_pdf">Импорт PDF</string>
+    <string name="books_importing">Импорт…</string>
+    <string name="books_import_success">Книга «%1$s» импортирована</string>
+    <string name="books_import_error">Не удалось импортировать PDF</string>
+    <string name="books_library_empty">Книг пока нет. Нажмите «Импорт PDF», чтобы добавить учебник.</string>
+    <string name="books_pages">%1$d стр.</string>
+    <string name="books_imported_at">Импортирована %1$s</string>
+    <string name="books_progress">Прогресс: %1$d%%</string>
+    <string name="books_read">Читать</string>
+    <string name="books_delete">Удалить</string>
+    <string name="books_delete_title">Удалить книгу?</string>
+    <string name="books_delete_message">Файл PDF и запись о книге будут удалены с устройства.</string>
+    <string name="books_delete_confirm">Удалить</string>
+    <string name="books_delete_cancel">Отмена</string>
+    <string name="books_download">Скачать книгу</string>
+    <string name="books_recognize_photo">Распознать фото</string>
+
+    <!-- PDF-читалка -->
+    <string name="title_pdf_reader">Чтение PDF</string>
+    <string name="pdf_reader_page">Стр. %1$d из %2$d</string>
+    <string name="pdf_reader_previous">Назад</string>
+    <string name="pdf_reader_next">Вперёд</string>
+    <string name="pdf_reader_recognize">Распознать текст</string>
+    <string name="pdf_reader_back">К книгам</string>
+    <string name="pdf_reader_error">Не удалось открыть PDF</string>
+    <string name="pdf_reader_missing">Файл книги не найден</string>
+    <string name="pdf_reader_ocr_error">Не удалось подготовить страницу для распознавания</string>
+
+    <!-- инструменты -->
+    <string name="tools_title">Инструменты</string>
+    <string name="tools_ocr_title">Распознать текст с фото</string>
+    <string name="tools_ocr_description">Сфотографируйте страницу учебника — получите текст для вставки в нейросеть.</string>
+    <string name="tools_books_title">Скачать книгу / учебник</string>
+    <string name="tools_books_description">Встроенный браузер для загрузки файлов с сайтов.</string>
+    <string name="tools_library_title">Мои книги</string>
+    <string name="tools_library_description">Импортируйте PDF и читайте учебники с распознаванием текста.</string>
 </resources>

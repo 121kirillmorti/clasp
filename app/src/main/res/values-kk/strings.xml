@@ -22,4 +22,77 @@
     <string name="title_books">Кітапты жүктеу</string>
     <string name="title_about">Қолданба туралы</string>
     <string name="title_settings">Тақырып</string>
+
+    <!-- кесте: кабинет және күндер -->
+    <string name="cabinet_unspecified">Кабинет көрсетілмеген</string>
+    <string name="cabinet_format">Каб. %1$s</string>
+    <string name="schedule_today_marker"> · бүгін</string>
+    <string name="schedule_selected_day">%1$s, %2$d %3$s</string>
+
+    <!-- OCR (Tesseract rus+kaz) -->
+    <string name="ocr_headline">Беттен мәтінді тану</string>
+    <string name="ocr_description">Оқулық бетін түсіріп алыңыз немесе галереядан фото таңдаңыз. Танылған мәтінді көшіріп, бөлісіп немесе жауап алу үшін нейрожүйеге жіберуге болады.</string>
+    <string name="ocr_pick_photo">Фото таңдау</string>
+    <string name="ocr_take_photo">Фото түсіру</string>
+    <string name="ocr_copy">Көшіру</string>
+    <string name="ocr_share">Бөлісу</string>
+    <string name="ocr_show_json">JSON көрсету</string>
+    <string name="ocr_share_title">Мәтінді бөлісу</string>
+    <string name="ocr_json_title">JSON сұрауы</string>
+    <string name="ocr_close">Жабу</string>
+    <string name="ocr_clipboard_label">Танылған мәтін</string>
+    <string name="ocr_not_recognized">Мәтін танылмады. Бетті тегіс әрі жарық жерде түсіріп, қайталап көріңіз.</string>
+    <string name="ocr_default_request">Тапсырманы қадамдап шешіп, әрбір түрлендіруді түсіндіріп бер.</string>
+    <string name="ocr_error">Мәтінді тану кезінде қате пайда болды</string>
+    <string name="ocr_init_error">Tesseract (rus+kaz) іске қосылмады</string>
+    <string name="ocr_decode_error">Суретті оқу мүмкін болмады</string>
+
+    <!-- books: кітаптарды жүктеуге арналған кірістірілген браузер -->
+    <string name="books_title">Кітапты / оқулықты жүктеу</string>
+    <string name="books_description">Кітап бар сайттың мекенжайын енгізіп, «Ашу» түймесін басыңыз. Содан кейін жүктеу сілтемесін басқанда файл «Жүктеулер» қалтасына сақталады.</string>
+    <string name="books_url_label">Сайт мекенжайы</string>
+    <string name="books_open">Ашу</string>
+    <string name="books_retry">Қайталау</string>
+    <string name="books_error">Бетті жүктеу мүмкін болмады</string>
+    <string name="books_loading">Жүктелуде…</string>
+
+    <!-- books: импортталған PDF кітаптары -->
+    <string name="title_books_library">Кітап сөресі</string>
+    <string name="books_library_description">PDF кітабын импорттап, оны оқып, беттердегі мәтінді таныңыз.</string>
+    <string name="books_import_pdf">PDF импорттау</string>
+    <string name="books_importing">Импортталуда…</string>
+    <string name="books_import_success">«%1$s» кітабы импортталды</string>
+    <string name="books_import_error">PDF импорттау мүмкін болмады</string>
+    <string name="books_library_empty">Кітап жоқ. Оқулық қосу үшін «PDF импорттау» түймесін басыңыз.</string>
+    <string name="books_pages">%1$d бет</string>
+    <string name="books_imported_at">Импортталды: %1$s</string>
+    <string name="books_progress">Прогресс: %1$d%%</string>
+    <string name="books_read">Оқу</string>
+    <string name="books_delete">Жою</string>
+    <string name="books_delete_title">Кітапты жоясыз ба?</string>
+    <string name="books_delete_message">PDF файлы мен кітап туралы жазба құрылғыдан жойылады.</string>
+    <string name="books_delete_confirm">Жою</string>
+    <string name="books_delete_cancel">Бас тарту</string>
+    <string name="books_download">Кітапты жүктеу</string>
+    <string name="books_recognize_photo">Фотоны тану</string>
+
+    <!-- PDF оқу -->
+    <string name="title_pdf_reader">PDF оқу</string>
+    <string name="pdf_reader_page">%1$d-бет / %2$d</string>
+    <string name="pdf_reader_previous">Артқа</string>
+    <string name="pdf_reader_next">Алға</string>
+    <string name="pdf_reader_recognize">Мәтінді тану</string>
+    <string name="pdf_reader_back">Кітаптарға</string>
+    <string name="pdf_reader_error">PDF ашу мүмкін болмады</string>
+    <string name="pdf_reader_missing">Кітап файлы табылмады</string>
+    <string name="pdf_reader_ocr_error">Бетті тануға дайындау мүмкін болмады</string>
+
+    <!-- құралдар -->
+    <string name="tools_title">Құралдар</string>
+    <string name="tools_ocr_title">Фотодан мәтінді тану</string>
+    <string name="tools_ocr_description">Оқулық бетін түсіріңіз — мәтінді нейрожүйеге көшіріп пайдалануға болады.</string>
+    <string name="tools_books_title">Кітапты / оқулықты жүктеу</string>
+    <string name="tools_books_description">Сайттардан файлдарды жүктеуге арналған кірістірілген браузер.</string>
+    <string name="tools_library_title">Менің кітаптарым</string>
+    <string name="tools_library_description">PDF импорттап, оқулықтарды мәтінді танумен оқыңыз.</string>
 </resources>

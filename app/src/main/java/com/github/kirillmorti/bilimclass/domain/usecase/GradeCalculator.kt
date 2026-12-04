@@ -68,9 +68,9 @@ object GradeCalculator {
         return state
     }
 
-    /** Школьная оценка по официальной шкале BilimClass (принимает долю 0..1). */
-    fun schoolGrade(ratio: Double?): Int? {
-        val percent = ratio?.times(100.0) ?: return null
+    /** Школьная оценка по официальной шкале BilimClass (принимает процент 0..100). */
+    fun gradeFromPercent(percent: Double?): Int? {
+        if (percent == null) return null
         return when {
             percent >= FIFTH_PERCENT -> 5
             percent >= FOURTH_PERCENT -> 4
@@ -78,6 +78,9 @@ object GradeCalculator {
             else -> 2
         }
     }
+
+    /** Школьная оценка по официальной шкале BilimClass (принимает долю 0..1). */
+    fun schoolGrade(ratio: Double?): Int? = gradeFromPercent(ratio?.times(100.0))
 
     fun fivePoint(ratio: Double?): Double? = ratio?.let { (it * 5.0 * 100.0).roundToInt() / 100.0 }
 

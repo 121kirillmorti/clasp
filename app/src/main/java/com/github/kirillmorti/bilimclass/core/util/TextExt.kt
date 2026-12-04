@@ -73,7 +73,7 @@ fun formatTime(time: LocalTime?): String =
     time?.format(DateTimeFormatter.ofPattern("HH:mm")).orPlaceholder()
 
 fun formatDate(date: LocalDate?): String =
-    date?.format(DateTimeFormatter.ofPattern("d MMM", java.util.Locale("ru"))).orPlaceholder()
+    date?.format(DateTimeFormatter.ofPattern("d MMM", java.util.Locale.getDefault())).orPlaceholder()
 
 fun String?.orPlaceholder(placeholder: String = "—"): String =
     if (this.isNullOrBlank()) placeholder else this

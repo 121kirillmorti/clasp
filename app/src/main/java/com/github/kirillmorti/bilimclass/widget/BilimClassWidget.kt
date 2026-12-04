@@ -33,6 +33,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.github.kirillmorti.bilimclass.BilimClassApp
+import com.github.kirillmorti.bilimclass.R
 import com.github.kirillmorti.bilimclass.core.util.formatDate
 import com.github.kirillmorti.bilimclass.core.util.formatTime
 import com.github.kirillmorti.bilimclass.core.util.pretty
@@ -47,6 +48,7 @@ class BilimClassWidget : GlanceAppWidget() {
         val lessons = container.repository.observeLessons().first()
         val subjects = container.observeDiary().first()
 
+        val cabinetUnspecified = context.getString(R.string.cabinet_unspecified)
         val today = LocalDate.now()
         val nearest = lessons
             .filter { it.date != null && !it.date!!.isBefore(today) }
@@ -77,7 +79,8 @@ class BilimClassWidget : GlanceAppWidget() {
                             style = TextStyle(color = GlanceTheme.colors.onSurface, fontWeight = FontWeight.Bold),
                         )
                         Text(
-                            "${formatTime(nearest.timeStart)}–${formatTime(nearest.timeEnd)} · ${nearest.cabinet ?: "кабинет —"}",
+                            "${formatTime(nearest.timeStart)}–${formatTime(nearest.timeEnd)} · " +
+                                (nearest.cabinet?.takeIf { it.isNotBlank() } ?: cabinetUnspecified),
                             style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant),
                         )
                     }

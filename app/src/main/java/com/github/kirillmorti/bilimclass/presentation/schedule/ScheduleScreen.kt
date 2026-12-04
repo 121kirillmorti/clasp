@@ -40,12 +40,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.github.kirillmorti.bilimclass.R
 import com.github.kirillmorti.bilimclass.core.designsystem.ExpressiveCapsule
 import com.github.kirillmorti.bilimclass.core.designsystem.ExpressiveShapes
 import com.github.kirillmorti.bilimclass.core.designsystem.SectionTitle
@@ -74,10 +76,12 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 data class ScheduleUiState(
-    val days: List<ScheduleDay> = emptyList(),
+    /** Всегда 7 последовательных дней от «сегодня», даже если в БД нет занятий. */
+    val displayDays: List<ScheduleDay> = emptyList(),
     val homeworkDone: Map<String, Boolean> = emptyMap(),
     val marksByLesson: Map<String, Int> = emptyMap(),
-    val selectedDate: LocalDate? = LocalDate.now(),
+    val today: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = today,
     val now: LocalDateTime = LocalDateTime.now(),
     val refreshing: Boolean = false,
     val error: String? = null,
@@ -99,18 +103,16 @@ class ScheduleViewModel(
     private val _ui = MutableStateFlow(ScheduleUiState())
     val ui: StateFlow<ScheduleUiState> = _ui.asStateFlow()
 
+    @Volatile private var sourceDays: List<ScheduleDay> = emptyList()
+    @Volatile private var sourceHomework: Map<String, Boolean> = emptyMap()
+    @Volatile private var sourceMarks: Map<String, Int> = emptyMap()
+
     init {
         viewModelScope.launch {
             combine(observeSchedule(), repo.observeHomeworkStates(), repo.observeMarks()) { days, done, marks ->
-                val current = _ui.value.selectedDate
-                val today = LocalDate.now()
-                val selected = when {
-                    days.any { it.date == current } -> current
-                    days.any { it.date == today } -> today
-                    else -> days.firstOrNull { (it.date ?: LocalDate.MAX) >= today }?.date
-                        ?: days.firstOrNull()?.date ?: current
-                }
-                val marksByLesson = marks.associate { m ->
+                sourceDays = days
+                sourceHomework = done
+                sourceMarks = marks.associate { m ->
                     val grade = com.github.kirillmorti.bilimclass.domain.usecase.GradeCalculator.schoolGrade(
                         m.filledValues().mapNotNull { (_, v) ->
                             v.value?.let { it / (v.max?.takeIf { mx -> mx > 0.0 } ?: 5.0) }
@@ -118,23 +120,46 @@ class ScheduleViewModel(
                     )
                     (m.scheduleUuid ?: "") to (grade ?: 0)
                 }
-                ScheduleUiState(
-                    days = days,
-                    homeworkDone = done,
-                    marksByLesson = marksByLesson,
-                    selectedDate = selected,
-                    now = _ui.value.now,
-                    error = _ui.value.error,
-                )
+                buildState(LocalDateTime.now(), _ui.value)
             }.collect { _ui.emit(it) }
         }
         viewModelScope.launch {
             while (true) {
-                _ui.update { it.copy(now = LocalDateTime.now()) }
+                val now = LocalDateTime.now()
+                _ui.update { current ->
+                    // После полуночи чипы и заголовок перестраиваются от нового «сегодня».
+                    if (current.now.toLocalDate() != now.toLocalDate()) buildState(now, current)
+                    else current.copy(now = now)
+                }
                 delay(15_000)
             }
         }
         refresh()
+    }
+
+    /** Единый источник «сегодня» — VM; пустые дни остаются в списке как emptyList. */
+    private fun buildState(now: LocalDateTime, current: ScheduleUiState): ScheduleUiState {
+        val today = now.toLocalDate()
+        val lessonsByDate = sourceDays.groupBy { it.date }.mapValues { (_, list) -> list.flatMap { it.lessons } }
+        val displayDays = (0 until DISPLAY_DAY_COUNT).map { offset ->
+            val date = today.plusDays(offset.toLong())
+            ScheduleDay(date = date, lessons = lessonsByDate[date].orEmpty())
+        }
+        val selected = displayDays.firstOrNull { it.date == current.selectedDate }?.date ?: today
+        return ScheduleUiState(
+            displayDays = displayDays,
+            homeworkDone = sourceHomework,
+            marksByLesson = sourceMarks,
+            today = today,
+            selectedDate = selected,
+            now = now,
+            refreshing = current.refreshing,
+            error = current.error,
+        )
+    }
+
+    private companion object {
+        const val DISPLAY_DAY_COUNT = 7
     }
 
     fun onEvent(event: ScheduleEvent) {
@@ -190,9 +215,15 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
     ) {
         item {
             val selectedDate = state.selectedDate
+            val locale = Locale.getDefault()
             SectionTitle(
                 "Расписание",
-                selectedDate?.let { it.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ru")).replaceFirstChar { c -> c.uppercase() } + ", " + it.dayOfMonth + " " + it.month.getDisplayName(java.time.format.TextStyle.FULL, Locale("ru")) } ?: "Дни и время как в BilimClass",
+                stringResource(
+                    R.string.schedule_selected_day,
+                    selectedDate.dayOfWeek.getDisplayName(TextStyle.FULL, locale).replaceFirstChar { it.uppercase(locale) },
+                    selectedDate.dayOfMonth,
+                    selectedDate.month.getDisplayName(TextStyle.FULL, locale),
+                ),
             )
             state.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -204,10 +235,11 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                state.days.forEach { day ->
+                state.displayDays.forEach { day ->
                     val date = day.date ?: return@forEach
                     DayChip(
                         date = date,
+                        isToday = date == state.today,
                         selected = date == state.selectedDate,
                         onClick = { vm.onEvent(ScheduleEvent.DateSelected(date)) },
                     )
@@ -215,7 +247,7 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
             }
         }
 
-        val selectedDay = state.days.firstOrNull { it.date == state.selectedDate }
+        val selectedDay = state.displayDays.firstOrNull { it.date == state.selectedDate }
         if (selectedDay == null) {
             item {
                 Text(
@@ -281,10 +313,10 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
 }
 
 @Composable
-private fun DayChip(date: LocalDate, selected: Boolean, onClick: () -> Unit) {
+private fun DayChip(date: LocalDate, isToday: Boolean, selected: Boolean, onClick: () -> Unit) {
     val haptics = LocalHapticFeedback.current
-    val today = LocalDate.now()
-    val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("ru")).uppercase(Locale("ru"))
+    val locale = Locale.getDefault()
+    val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).uppercase(locale)
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
@@ -301,7 +333,7 @@ private fun DayChip(date: LocalDate, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(weekday, style = MaterialTheme.typography.labelMedium)
         Text(
-            formatDate(date) + if (date == today) " · сегодня" else "",
+            formatDate(date) + if (isToday) stringResource(R.string.schedule_today_marker) else "",
             style = MaterialTheme.typography.titleSmall,
         )
     }
@@ -447,7 +479,13 @@ private fun LessonCard(
                         }
                     }
                     ExpressiveCapsule(lesson.type.name, true, {})
-                    lesson.cabinet?.let { ExpressiveCapsule("Каб. $it", false, {}) }
+                    val cabinet = lesson.cabinet?.takeIf { it.isNotBlank() }
+                    ExpressiveCapsule(
+                        if (cabinet == null) stringResource(R.string.cabinet_unspecified)
+                        else stringResource(R.string.cabinet_format, cabinet),
+                        false,
+                        {},
+                    )
                 }
                 val theme = lesson.theme.orPlaceholder().takeIf { it != "—" }
                 if (theme != null) {
