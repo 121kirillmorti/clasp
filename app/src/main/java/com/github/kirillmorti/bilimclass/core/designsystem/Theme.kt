@@ -1,25 +1,22 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Material You / Material 3 Expressive styling. Official APK is not modified or decompiled.
+ * Material You / Material 3 Expressive styling matching Clasp Figma spec.
+ * Official APK is not modified or decompiled.
  */
 package com.github.kirillmorti.bilimclass.core.designsystem
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -27,43 +24,76 @@ import androidx.compose.ui.unit.sp
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-/** По умолчанию безопасные скругления: фигурные «лепестки» могут срезать текст. */
 enum class AppShapeStyle { ROUNDED, SOFT, EXPRESSIVE }
 
 data class ThemeSettings(
-    val mode: ThemeMode = ThemeMode.SYSTEM,
+    val mode: ThemeMode = ThemeMode.DARK,
     val amoled: Boolean = false,
     val textScale: Float = 1f,
-    val shapeStyle: AppShapeStyle = AppShapeStyle.ROUNDED,
+    val shapeStyle: AppShapeStyle = AppShapeStyle.EXPRESSIVE,
 )
 
-val LocalAppShapeStyle = staticCompositionLocalOf { AppShapeStyle.ROUNDED }
+val LocalAppShapeStyle = staticCompositionLocalOf { AppShapeStyle.EXPRESSIVE }
+
+/** Палитра из раздела 6 макета Figma (тёмная тема Clasp). */
+object ClaspColors {
+    val Background = Color(0xFF1C1B1F)
+    val Surface = Color(0xFF2B2930)
+    val SurfaceVariant = Color(0xFF36343B)
+    val PrimaryContainer = Color(0xFF6A4358)
+    val Primary = Color(0xFFF2B8D6)
+    val OnPrimary = Color(0xFF4F2140)
+    val OnPrimaryContainer = Color(0xFFF7D9EA)
+    val TextPrimary = Color(0xFFE6E1E5)
+    val TextSecondary = Color(0xFFCAC4D0)
+    val TextMuted = Color(0xFF938F99)
+    val Outline = Color(0xFF49454F)
+    val NavBarBackground = Color(0xFF211F26)
+    val ProgressTrack = Color(0xFF3A3740)
+
+    val Grade5Text = Color(0xFF8FD9A0)
+    val Grade5Container = Color(0xFF1F4A2E)
+    val Grade4Text = Color(0xFFA9C8FF)
+    val Grade4Container = Color(0xFF1F3A5C)
+    val Grade3Text = Color(0xFFF5C27A)
+    val Grade3Container = Color(0xFF5A4220)
+    val Grade2Text = Color(0xFFFFAFA8)
+    val Grade2Container = Color(0xFF5C2A27)
+
+    val LogoTile = Color(0xFF594163)
+    val LogoRingAccent = Color(0xFFE2B4E8)
+}
 
 private val FallbackDark = darkColorScheme(
-    primary = Color(0xFFF2C6E2),
-    onPrimary = Color(0xFF3A2230),
-    primaryContainer = Color(0xFF5C3F4F),
-    onPrimaryContainer = Color(0xFFF7D9EC),
-    secondary = Color(0xFFCCC2DC),
-    onSecondary = Color(0xFF2E2A36),
-    secondaryContainer = Color(0xFF3A3740),
-    onSecondaryContainer = Color(0xFFE6E1E5),
-    tertiary = Color(0xFF8FD694),
-    onTertiary = Color(0xFF1F3524),
-    tertiaryContainer = Color(0xFF2E4A33),
-    onTertiaryContainer = Color(0xFFB7ECBC),
-    background = Color(0xFF1A191D),
-    onBackground = Color(0xFFE6E1E5),
-    surface = Color(0xFF2A282E),
-    onSurface = Color(0xFFE6E1E5),
-    surfaceVariant = Color(0xFF333037),
-    onSurfaceVariant = Color(0xFFB9B3BC),
-    outline = Color(0xFF7A7580),
-    outlineVariant = Color(0xFF49454F),
-    error = Color(0xFFE89A9A),
-    onError = Color(0xFF3B1A1A),
-    errorContainer = Color(0xFF4A2A2A),
-    onErrorContainer = Color(0xFFF7C7C7),
+    primary = ClaspColors.Primary,
+    onPrimary = ClaspColors.OnPrimary,
+    primaryContainer = ClaspColors.PrimaryContainer,
+    onPrimaryContainer = ClaspColors.OnPrimaryContainer,
+    secondary = ClaspColors.Grade4Text,
+    onSecondary = Color(0xFF102A47),
+    secondaryContainer = ClaspColors.Grade4Container,
+    onSecondaryContainer = ClaspColors.Grade4Text,
+    tertiary = ClaspColors.Grade5Text,
+    onTertiary = Color(0xFF0E331A),
+    tertiaryContainer = ClaspColors.Grade5Container,
+    onTertiaryContainer = ClaspColors.Grade5Text,
+    background = ClaspColors.Background,
+    onBackground = ClaspColors.TextPrimary,
+    surface = ClaspColors.Surface,
+    onSurface = ClaspColors.TextPrimary,
+    surfaceVariant = ClaspColors.SurfaceVariant,
+    onSurfaceVariant = ClaspColors.TextSecondary,
+    surfaceContainerLowest = ClaspColors.NavBarBackground,
+    surfaceContainerLow = ClaspColors.Surface,
+    surfaceContainer = ClaspColors.Surface,
+    surfaceContainerHigh = ClaspColors.SurfaceVariant,
+    surfaceContainerHighest = ClaspColors.SurfaceVariant,
+    outline = ClaspColors.Outline,
+    outlineVariant = ClaspColors.Outline,
+    error = ClaspColors.Grade2Text,
+    onError = Color(0xFF451210),
+    errorContainer = ClaspColors.Grade2Container,
+    onErrorContainer = ClaspColors.Grade2Text,
 )
 
 private val FallbackLight = lightColorScheme(
@@ -86,16 +116,11 @@ private val FallbackLight = lightColorScheme(
     onErrorContainer = Color(0xFF410E0B),
 )
 
-/**
- * На Android 12+ (API 31) схема берётся из обоев пользователя — Material You.
- * AMOLED-режим делает фон чисто чёрным (#000000), а поверхности — почти чёрными.
- */
 @Composable
 fun BilimClassTheme(
     settings: ThemeSettings = ThemeSettings(),
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
     val dark = when (settings.mode) {
         ThemeMode.SYSTEM -> systemDark
@@ -103,15 +128,18 @@ fun BilimClassTheme(
         ThemeMode.DARK -> true
     }
 
-    // Дизайн зафиксирован: используем собственную палитру, чтобы интерфейс
-    // выглядел одинаково на всех устройствах (без «случайных» цветов обоев).
     val base: ColorScheme = if (dark) FallbackDark else FallbackLight
 
     val resolved = if (dark && settings.amoled) {
         base.copy(
             background = Color.Black,
             surface = Color.Black,
-            surfaceVariant = Color(0xFF0B0B0D),
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF0A0A0C),
+            surfaceContainer = Color(0xFF0E0E11),
+            surfaceContainerHigh = Color(0xFF141418),
+            surfaceContainerHighest = Color(0xFF19191E),
+            surfaceVariant = Color(0xFF141418),
             surfaceTint = Color.Black,
             outline = Color(0xFF2A2A2E),
             outlineVariant = Color(0xFF1C1C20),
@@ -128,26 +156,25 @@ fun BilimClassTheme(
     }
 }
 
-/** Крупная, «выразительная» типографика Material 3 Expressive. */
+/** Типографика Roboto по спецификации раздела 5 макета Figma (Medium 500 для заголовков и акцентов). */
 val ExpressiveTypography = Typography(
-    displayLarge = TextStyle(fontSize = 57.sp, fontWeight = FontWeight.Bold, lineHeight = 64.sp),
-    displayMedium = TextStyle(fontSize = 45.sp, fontWeight = FontWeight.Bold, lineHeight = 52.sp),
-    displaySmall = TextStyle(fontSize = 36.sp, fontWeight = FontWeight.Bold, lineHeight = 44.sp),
-    headlineLarge = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 40.sp),
-    headlineMedium = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp),
-    headlineSmall = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp),
-    titleLarge = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp),
-    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp),
-    titleSmall = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp),
-    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp),
+    displayLarge = TextStyle(fontSize = 56.sp, fontWeight = FontWeight.Medium, lineHeight = 64.sp),
+    displayMedium = TextStyle(fontSize = 40.sp, fontWeight = FontWeight.Medium, lineHeight = 48.sp),
+    displaySmall = TextStyle(fontSize = 36.sp, fontWeight = FontWeight.Medium, lineHeight = 44.sp),
+    headlineLarge = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Medium, lineHeight = 40.sp),
+    headlineMedium = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Medium, lineHeight = 36.sp),
+    headlineSmall = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Medium, lineHeight = 28.sp),
+    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Medium, lineHeight = 22.sp),
+    titleSmall = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 22.sp),
+    bodyLarge = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp),
     labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, lineHeight = 16.sp),
-    labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, lineHeight = 16.sp),
+    labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, lineHeight = 14.sp),
 )
 
-/** Масштабируем все стили, включая те, что идут от Material по умолчанию. */
 private fun scaledTypography(scale: Float): Typography {
     if (scale == 1f) return ExpressiveTypography
     fun TextStyle.rescale(): TextStyle = copy(

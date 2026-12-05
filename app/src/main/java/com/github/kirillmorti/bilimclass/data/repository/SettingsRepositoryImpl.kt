@@ -21,15 +21,15 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
     private val _settings = MutableStateFlow(
         ThemeSettings(
             mode = runCatching {
-                ThemeMode.valueOf(prefs.getString(KEY_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
-            }.getOrDefault(ThemeMode.SYSTEM),
+                ThemeMode.valueOf(prefs.getString(KEY_MODE, ThemeMode.DARK.name) ?: ThemeMode.DARK.name)
+            }.getOrDefault(ThemeMode.DARK),
             amoled = prefs.getBoolean(KEY_AMOLED, false),
-            textScale = prefs.getFloat(KEY_TEXT_SCALE, 1f).coerceIn(0.85f, 1.35f),
+            textScale = prefs.getFloat(KEY_TEXT_SCALE, 1f).coerceIn(0.85f, 1.3f),
             shapeStyle = runCatching {
                 AppShapeStyle.valueOf(
-                    prefs.getString(KEY_SHAPE_STYLE, AppShapeStyle.ROUNDED.name) ?: AppShapeStyle.ROUNDED.name,
+                    prefs.getString(KEY_SHAPE_STYLE, AppShapeStyle.EXPRESSIVE.name) ?: AppShapeStyle.EXPRESSIVE.name,
                 )
-            }.getOrDefault(AppShapeStyle.ROUNDED),
+            }.getOrDefault(AppShapeStyle.EXPRESSIVE),
         ),
     )
 

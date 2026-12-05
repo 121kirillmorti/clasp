@@ -10,10 +10,12 @@ package com.github.kirillmorti.bilimclass
  * в README.md, в шапках ключевых файлов и на экране «О разработчике / О приложении».
  */
 object AppMetadata {
-    const val APP_NAME: String = "BilimClass · неофициальный клиент"
+    const val APP_NAME: String = "Clasp"
+    const val SUBTITLE: String = "Неофициальный клиент BilimClass"
     const val DEVELOPER_NAME: String = "Кирилл"
     const val DEVELOPER_GITHUB_LOGIN: String = "121kirillmorti"
     const val DEVELOPER_GITHUB_URL: String = "https://github.com/121kirillmorti"
+    const val REPOSITORY_URL: String = "https://github.com/121kirillmorti/clasp"
     const val VERSION_NAME: String = "0.1.0-alpha"
     const val VERSION_CODE: Int = 1
 

@@ -7,6 +7,7 @@ package com.github.kirillmorti.bilimclass.di
 
 import android.content.Context
 import com.github.kirillmorti.bilimclass.data.local.db.AppDatabase
+import com.github.kirillmorti.bilimclass.data.local.profile.GrowthPlanStore
 import com.github.kirillmorti.bilimclass.data.local.profile.LocalProfileStore
 import com.github.kirillmorti.bilimclass.data.local.secure.SessionManager
 import com.github.kirillmorti.bilimclass.data.remote.BilimClassApiImpl
@@ -31,6 +32,7 @@ class AppContainer(context: Context) {
 
     val session: SessionManager = SessionManager(appContext)
     val localProfile: LocalProfileStore = LocalProfileStore(appContext)
+    val growthPlan: GrowthPlanStore = GrowthPlanStore(appContext)
     private val refresher = TokenRefresher(session)
     private val plainClient = createUnauthenticatedClient()
     private val authClient = createAuthenticatedClient(session, refresher)

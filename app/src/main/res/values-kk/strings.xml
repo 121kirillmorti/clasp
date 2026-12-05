@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- clasp — Кирилл (121kirillmorti) — https://github.com/121kirillmorti -->
 <resources>
-    <string name="app_name">clasp</string>
+    <string name="app_name">Clasp</string>
+    <string name="app_subtitle">BilimClass бейресми клиенті</string>
     <string name="widget_description">Ең жақын сабақ және пәндер бойынша прогресс</string>
     <string name="developer_credit">Әзірлеуші: Кирилл (121kirillmorti)</string>
     <string name="tab_home">Басты</string>
@@ -95,4 +96,121 @@
     <string name="tools_books_description">Сайттардан файлдарды жүктеуге арналған кірістірілген браузер.</string>
     <string name="tools_library_title">Менің кітаптарым</string>
     <string name="tools_library_description">PDF импорттап, оқулықтарды мәтінді танумен оқыңыз.</string>
+
+    <!-- кіру (Clasp Auth) -->
+    <string name="auth_welcome">Қош келдіңіз!</string>
+    <string name="auth_subtitle">Күнделікті ашу үшін кіріңіз</string>
+    <string name="auth_login_label">Логин</string>
+    <string name="auth_login_hint">email немесе телефон</string>
+    <string name="auth_password_label">Құпия сөз</string>
+    <string name="auth_password_hint">••••••••</string>
+    <string name="auth_submit">Кіру</string>
+    <string name="auth_no_account">Аккаунт жоқ па? Тіркелу</string>
+    <string name="auth_register_title">BilimClass жүйесінде тіркелу</string>
+    <string name="auth_register_message">Оқушы немесе ата-ана аккаунтын мектеп bilimclass.kz платформасында береді. Мектеп күнделігінің логині мен құпия сөзін енгізіңіз.</string>
+    <string name="auth_empty_error">Логин мен құпия сөзді енгізіңіз</string>
+    <string name="auth_network_error">Желі қатесі — қосылымды тексеріңіз</string>
+
+    <!-- басты бет -->
+    <string name="home_greeting">Сәлем, %1$s!</string>
+    <string name="home_default_name">Оқушы</string>
+    <string name="home_school_format">№ %1$s мектеп</string>
+    <string name="home_current_period">Ағымдағы кезең</string>
+    <string name="home_avg_score">Орт. балл</string>
+    <string name="home_homework">Үй тапсырмасы</string>
+    <string name="home_tasks_count">%1$d тапсырма</string>
+    <string name="home_to_monday">дүйсенбіге</string>
+    <string name="home_advice_badge">Күн кеңесі</string>
+    <string name="home_advice_weak">«%1$s» пәніне назар аударыңыз — ол басқалардан төмен. Күніне 10 минут қайталау бағаны көтеруге көмектеседі.</string>
+    <string name="home_advice_good">Барлық пәндер жақсы деңгейде — осылай жалғастыр!</string>
+    <string name="home_advice_hint">Апта жоспарына қосуға болады</string>
+    <string name="home_to_plan">Жоспарға</string>
+    <string name="home_added_to_plan">Апта жоспарына қосылды</string>
+    <string name="home_today">Бүгін</string>
+    <string name="home_tomorrow">Ертең</string>
+    <string name="home_no_lessons">Сабақ жоқ</string>
+    <string name="home_live_badge">ҚАЗІР ӨТІП ЖАТЫР</string>
+    <string name="home_left_minutes">%1$d мин қалды</string>
+    <string name="home_now_end">Қазір %1$s · соңы %2$s</string>
+    <string name="home_homework_block">Бүгінгі үй тапсырмасы</string>
+    <string name="home_all_count">Барлығы (%1$d)</string>
+    <string name="home_edit_name">Профиль аты</string>
+    <string name="home_save">Сақтау</string>
+    <string name="home_cancel">Бас тарту</string>
+    <string name="home_avatar_cd">Аватар</string>
+    <string name="home_edit_name_cd">Атын өзгерту</string>
+
+    <!-- кесте -->
+    <string name="schedule_next_bell">Ең жақын қоңырау</string>
+    <string name="schedule_no_more_bells">Бүгін енді қоңырау жоқ</string>
+    <string name="schedule_no_lessons_day">Таңдалған күнге сабақ жоқ. Жоғарыдан басқа күнді таңдаңыз.</string>
+    <string name="schedule_weekend">Демалыс — сабақ жоқ.</string>
+    <string name="schedule_window_minutes">Үзіліс · %1$d мин</string>
+    <string name="schedule_window_hint">Үй тапсырмасына уақыт</string>
+    <string name="schedule_grade_badge">Баға: %1$d</string>
+    <string name="schedule_hw_prefix">Үй т.: %1$s</string>
+    <string name="schedule_files_chip">Файлдар</string>
+    <string name="schedule_books_chip">Оқулық</string>
+
+    <!-- пәндер және пән беті -->
+    <string name="subjects_subtitle">Ағымдағы кезең · %1$d пән</string>
+    <string name="subjects_filter_all">Барлығы</string>
+    <string name="subjects_filter_strong">Күштілер</string>
+    <string name="subjects_filter_growth">Өсу аймағы</string>
+    <string name="subjects_marks_last">%1$d баға · соңғысы %2$s</string>
+    <string name="subject_detail_back">Артқа</string>
+    <string name="subject_detail_thresholds">Мектеп шектері</string>
+    <string name="subject_detail_forecast">Орташа балл болжамы</string>
+    <string name="subject_detail_base">Негізі: %1$s (қорытынды %2$s)</string>
+    <string name="subject_detail_total_label">қорыт.</string>
+    <string name="subject_detail_weighted">Салмақты</string>
+    <string name="subject_detail_unweighted">Салмақсыз</string>
+    <string name="subject_detail_sandbox">Болжамға баға қосу</string>
+    <string name="subject_detail_matrix">Нәтижелер матрицасы</string>
+    <string name="subject_detail_margin">«%1$d» үшін қор (%2$s%% бастап)</string>
+    <string name="subject_detail_margin_hint">x1 салмағымен қажет: %1$s бестік немесе %2$s төрттік.</string>
+    <string name="subject_detail_five_reached">Бестікке жетті — қор ең жоғары деңгейде.</string>
+    <string name="subject_detail_current_marks">Ағымдағы бағалар (%1$d)</string>
+    <string name="subject_detail_marks_hint">Бағалар BilimClass журналымен синхрондалады.</string>
+    <string name="subject_detail_marks_table">Бағалар кестесі</string>
+    <string name="subject_detail_no_marks">Әзірге баға жоқ.</string>
+    <string name="subject_detail_col_date">Күні</string>
+    <string name="subject_detail_col_type">Түрі</string>
+    <string name="subject_detail_col_score">Балл</string>
+    <string name="subject_detail_col_comment">Түсініктеме</string>
+    <string name="subject_detail_missed">Қатыспады</string>
+    <string name="subject_detail_clear_virtual">Болжамды тазалау</string>
+
+    <!-- аналитика -->
+    <string name="analytics_subtitle">Пәндер мен сабақтар бойынша жеке прогресс</string>
+    <string name="analytics_tab_subjects">Пәндер</string>
+    <string name="analytics_tab_lessons">Сабақтар</string>
+    <string name="analytics_dynamics">Орташа балл динамикасы</string>
+    <string name="analytics_by_subjects">Пәндер бойынша орташа балл</string>
+    <string name="analytics_by_lessons">Сабақтар бойынша орташа балл</string>
+    <string name="analytics_heatmap">Бағалардың жылу картасы</string>
+    <string name="analytics_heatmap_hint">Апта күні × сабақ нөмірі</string>
+    <string name="analytics_stat_week_marks">аптадағы\nбағалар</string>
+    <string name="analytics_stat_comments">мұғалім\nпікірлері</string>
+    <string name="analytics_stat_absences">жіберілгендер</string>
+
+    <!-- өсу аймағы -->
+    <string name="growth_subtitle">Тоқсан соңына дейін нені көтеру керек</string>
+    <string name="growth_goal_title">Мақсат: тоқсан соңына дейін %1$s</string>
+    <string name="growth_now">Қазір %1$s</string>
+    <string name="growth_left">%1$s балл қалды</string>
+    <string name="growth_goal_done">Мақсат орындалды</string>
+    <string name="growth_points_title">Өсу нүктелері</string>
+    <string name="growth_badge_zone">Өсу аймағы</string>
+    <string name="growth_badge_stability">Тұрақтылық қажет</string>
+    <string name="growth_badge_down">Төмендеу тренді</string>
+    <string name="growth_avg_line">Орташа балл %1$s%% · бағамен көтеруге болады</string>
+    <string name="growth_plan_btn">Жоспарлау</string>
+    <string name="growth_achievements">Жетістіктер</string>
+    <string name="growth_ach_1">Қатарынан 10\nекіліксіз</string>
+    <string name="growth_ach_2">Босатусыз\nапта</string>
+    <string name="growth_ach_3">0,5 баллға\nөсім</string>
+    <string name="growth_week_plan">Апта жоспары</string>
+    <string name="growth_plan_empty">Бұл күнге үй тапсырмасы жоқ.</string>
+    <string name="growth_plan_repeat">«%1$s» қайталау · 20 мин</string>
 </resources>

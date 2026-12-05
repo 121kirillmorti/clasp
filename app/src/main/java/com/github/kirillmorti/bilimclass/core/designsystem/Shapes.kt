@@ -37,16 +37,20 @@ object ExpressiveShapes {
     val Pill: RoundedPolygon = RoundedPolygon(4, rounding = CornerRounding(0.5f, 0.2f))
     val Squircle: RoundedPolygon = RoundedPolygon(4, rounding = CornerRounding(0.25f, 0.4f))
     val Cookie: RoundedPolygon = RoundedPolygon(12, rounding = CornerRounding(0.45f, 0.25f))
+    val Cookie9: RoundedPolygon = RoundedPolygon(9, rounding = CornerRounding(0.45f, 0.25f))
     val Clover: RoundedPolygon = RoundedPolygon(6, rounding = CornerRounding(0.62f, 0.2f))
+    val Sunny: RoundedPolygon = starPolygon(8, 0.78f, CornerRounding(0.32f, 0.25f))
+    val Flower: RoundedPolygon = starPolygon(8, 0.65f, CornerRounding(0.45f, 0.3f))
+    val Puffy: RoundedPolygon = RoundedPolygon(4, rounding = CornerRounding(0.65f, 0.35f))
     val Burst: RoundedPolygon = starPolygon(6, 0.55f, CornerRounding(0.12f, 0.1f))
-    val SoftBurst: RoundedPolygon = starPolygon(4, 0.72f, CornerRounding(0.35f, 0.3f))
+    val SoftBurst: RoundedPolygon = starPolygon(8, 0.76f, CornerRounding(0.38f, 0.3f))
 
     fun forScore(percent: Double?): RoundedPolygon = when {
         percent == null -> Squircle
         percent >= 95.0 -> Clover
         percent >= 80.0 -> Cookie
         percent >= 60.0 -> SoftBurst
-        else -> Burst
+        else -> Cookie9
     }
 }
 

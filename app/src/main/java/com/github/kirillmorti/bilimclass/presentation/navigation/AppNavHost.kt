@@ -30,12 +30,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
@@ -43,7 +47,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -64,7 +67,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -73,6 +78,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.github.kirillmorti.bilimclass.core.designsystem.ClaspColors
 import com.github.kirillmorti.bilimclass.domain.model.SessionInfo
 import com.github.kirillmorti.bilimclass.presentation.about.AboutScreen
 import com.github.kirillmorti.bilimclass.presentation.analytics.AnalyticsScreen
@@ -97,7 +103,7 @@ private val tabs = listOf(
     Tab("schedule", R.string.tab_schedule, Icons.Rounded.CalendarMonth),
     Tab("subjects", R.string.tab_subjects, Icons.Rounded.School),
     Tab("analytics", R.string.tab_analytics, Icons.Rounded.BarChart),
-    Tab("growth", R.string.tab_growth, Icons.Rounded.TrendingUp),
+    Tab("growth", R.string.tab_growth, Icons.AutoMirrored.Rounded.TrendingUp),
     Tab("tools", R.string.tab_tools, Icons.Rounded.AutoAwesome),
 )
 
@@ -158,40 +164,52 @@ private fun BilimNavBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .navigationBarsPadding()
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { tab ->
                 val selected = current == tab.route
                 val interaction = remember { MutableInteractionSource() }
-                val pillAlpha by animateFloatAsState(if (selected) 1f else 0f, animationSpec = tween(220), label = "alpha")
-                val pillScale by animateFloatAsState(if (selected) 1f else 0.85f, animationSpec = spring(stiffness = Spring.StiffnessMedium), label = "scale")
-                val iconTint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                val iconTint = if (selected) MaterialTheme.colorScheme.onPrimary else ClaspColors.TextMuted
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(20.dp))
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable(interactionSource = interaction, indication = null) { onSelect(tab) }
-                        .padding(vertical = 6.dp),
+                        .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(20.dp))
+                            .widthIn(max = 64.dp)
+                            .fillMaxWidth(0.85f)
+                            .height(32.dp)
+                            .clip(RoundedCornerShape(50))
                             .background(
-                                if (selected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+                                if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(tab.icon, contentDescription = stringResource(tab.titleRes), tint = iconTint, modifier = Modifier.size(22.dp))
+                        Icon(
+                            tab.icon,
+                            contentDescription = stringResource(tab.titleRes),
+                            tint = iconTint,
+                            modifier = Modifier.size(20.dp),
+                        )
                     }
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        stringResource(tab.titleRes),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        text = stringResource(tab.titleRes),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        color = if (selected) MaterialTheme.colorScheme.primary else ClaspColors.TextMuted,
+                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -202,10 +220,10 @@ private fun BilimNavBar(
 @Composable
 private fun SurfaceNavBar(content: @Composable () -> Unit) {
     androidx.compose.material3.Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp,
-        shadowElevation = 8.dp,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         content()
     }
@@ -232,7 +250,24 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
         }
         composable("home") {
             AppScaffold(navController, R.string.tab_home) { padding ->
-                HomeScreen(factory, Modifier.padding(padding))
+                HomeScreen(
+                    factory = factory,
+                    modifier = Modifier.padding(padding),
+                    onOpenSchedule = {
+                        navController.navigate("schedule") {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onOpenGrowth = {
+                        navController.navigate("growth") {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
             }
         }
         composable("schedule") {

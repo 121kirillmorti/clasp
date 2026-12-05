@@ -28,6 +28,7 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
         modelClass.isAssignableFrom(HomeViewModel::class.java) ->
             HomeViewModel(
                 container.localProfile,
+                container.growthPlan,
                 container.observeDiary,
                 container.observeSchedule,
                 container.repository,
@@ -39,6 +40,7 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
                 container.observeDiary,
                 container.observeSchedule,
                 container.repository,
+                container.growthPlan,
                 container.setHomeworkDone,
                 container.syncUseCase,
             ) as T

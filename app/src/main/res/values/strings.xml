@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Кирилл (121kirillmorti) — https://github.com/121kirillmorti -->
 <resources>
-    <string name="app_name">clasp</string>
+    <string name="app_name">Clasp</string>
+    <string name="app_subtitle">Неофициальный клиент BilimClass</string>
     <string name="widget_description">Ближайший урок и прогресс по предметам</string>
     <string name="developer_credit">Разработчик: Кирилл (121kirillmorti)</string>
     <string name="tab_home">Главная</string>
@@ -95,4 +96,121 @@
     <string name="tools_books_description">Встроенный браузер для загрузки файлов с сайтов.</string>
     <string name="tools_library_title">Мои книги</string>
     <string name="tools_library_description">Импортируйте PDF и читайте учебники с распознаванием текста.</string>
+
+    <!-- вход (Clasp Auth) -->
+    <string name="auth_welcome">Добро пожаловать!</string>
+    <string name="auth_subtitle">Войдите, чтобы открыть свой дневник</string>
+    <string name="auth_login_label">Логин</string>
+    <string name="auth_login_hint">email или телефон</string>
+    <string name="auth_password_label">Пароль</string>
+    <string name="auth_password_hint">••••••••</string>
+    <string name="auth_submit">Войти</string>
+    <string name="auth_no_account">Нет аккаунта? Регистрация</string>
+    <string name="auth_register_title">Регистрация в BilimClass</string>
+    <string name="auth_register_message">Учётную запись ученика или родителя выдаёт школа на платформе bilimclass.kz. Используйте логин и пароль от школьного дневника.</string>
+    <string name="auth_empty_error">Введите логин и пароль</string>
+    <string name="auth_network_error">Ошибка сети — проверьте соединение</string>
+
+    <!-- главная -->
+    <string name="home_greeting">Привет, %1$s!</string>
+    <string name="home_default_name">Ученик</string>
+    <string name="home_school_format">Школа № %1$s</string>
+    <string name="home_current_period">Текущий период</string>
+    <string name="home_avg_score">Ср. балл</string>
+    <string name="home_homework">Домашка</string>
+    <string name="home_tasks_count">%1$d заданий</string>
+    <string name="home_to_monday">к понедельнику</string>
+    <string name="home_advice_badge">Совет дня</string>
+    <string name="home_advice_weak">Обрати внимание на предмет «%1$s» — он ниже остальных. 10 минут повторения в день помогут выйти на новую оценку.</string>
+    <string name="home_advice_good">Все предметы в отличной форме — так держать!</string>
+    <string name="home_advice_hint">Можно добавить в план недели</string>
+    <string name="home_to_plan">В план</string>
+    <string name="home_added_to_plan">Добавлено в план недели</string>
+    <string name="home_today">Сегодня</string>
+    <string name="home_tomorrow">Завтра</string>
+    <string name="home_no_lessons">Уроков нет</string>
+    <string name="home_live_badge">ИДЁТ СЕЙЧАС</string>
+    <string name="home_left_minutes">Осталось %1$d мин</string>
+    <string name="home_now_end">Сейчас %1$s · конец %2$s</string>
+    <string name="home_homework_block">Домашка на сегодня</string>
+    <string name="home_all_count">Все (%1$d)</string>
+    <string name="home_edit_name">Имя профиля</string>
+    <string name="home_save">Сохранить</string>
+    <string name="home_cancel">Отмена</string>
+    <string name="home_avatar_cd">Аватар</string>
+    <string name="home_edit_name_cd">Изменить имя</string>
+
+    <!-- расписание -->
+    <string name="schedule_next_bell">Ближайший звонок</string>
+    <string name="schedule_no_more_bells">Сегодня звонков больше нет</string>
+    <string name="schedule_no_lessons_day">На выбранную дату уроков нет. Выберите другой день выше.</string>
+    <string name="schedule_weekend">Выходной — уроков нет.</string>
+    <string name="schedule_window_minutes">Окно · %1$d мин</string>
+    <string name="schedule_window_hint">Время на домашку</string>
+    <string name="schedule_grade_badge">Оценка: %1$d</string>
+    <string name="schedule_hw_prefix">Дз: %1$s</string>
+    <string name="schedule_files_chip">Файлы</string>
+    <string name="schedule_books_chip">Учебник</string>
+
+    <!-- предметы и детальный экран -->
+    <string name="subjects_subtitle">Текущий период · %1$d предметов</string>
+    <string name="subjects_filter_all">Все</string>
+    <string name="subjects_filter_strong">Сильные</string>
+    <string name="subjects_filter_growth">Зона роста</string>
+    <string name="subjects_marks_last">%1$d оценок · последняя %2$s</string>
+    <string name="subject_detail_back">Назад</string>
+    <string name="subject_detail_thresholds">Школьные пороги МЭШ</string>
+    <string name="subject_detail_forecast">Прогноз среднего балла</string>
+    <string name="subject_detail_base">База: %1$s (итог %2$s)</string>
+    <string name="subject_detail_total_label">итог</string>
+    <string name="subject_detail_weighted">Взвешенный</string>
+    <string name="subject_detail_unweighted">Без весов</string>
+    <string name="subject_detail_sandbox">Добавить оценки в песочницу</string>
+    <string name="subject_detail_matrix">Матрица исходов</string>
+    <string name="subject_detail_margin">Запас прочности для «%1$d» (от %2$s%%)</string>
+    <string name="subject_detail_margin_hint">С весом x1 нужно: %1$s пятёрок или %2$s четвёрок.</string>
+    <string name="subject_detail_five_reached">Пятёрка уже достигнута — запас максимальный.</string>
+    <string name="subject_detail_current_marks">Текущие оценки (%1$d)</string>
+    <string name="subject_detail_marks_hint">Оценки синхронизируются с журналом BilimClass.</string>
+    <string name="subject_detail_marks_table">Таблица оценок</string>
+    <string name="subject_detail_no_marks">Оценок пока нет.</string>
+    <string name="subject_detail_col_date">Дата</string>
+    <string name="subject_detail_col_type">Тип</string>
+    <string name="subject_detail_col_score">Балл</string>
+    <string name="subject_detail_col_comment">Комментарий</string>
+    <string name="subject_detail_missed">Пропуск</string>
+    <string name="subject_detail_clear_virtual">Сбросить песочницу</string>
+
+    <!-- аналитика -->
+    <string name="analytics_subtitle">Личный прогресс по предметам и урокам</string>
+    <string name="analytics_tab_subjects">Предметы</string>
+    <string name="analytics_tab_lessons">Уроки</string>
+    <string name="analytics_dynamics">Динамика среднего балла</string>
+    <string name="analytics_by_subjects">Средний балл по предметам</string>
+    <string name="analytics_by_lessons">Средний балл по урокам</string>
+    <string name="analytics_heatmap">Тепловая карта оценок</string>
+    <string name="analytics_heatmap_hint">День недели × номер урока</string>
+    <string name="analytics_stat_week_marks">оценок\nза неделю</string>
+    <string name="analytics_stat_comments">комментариев\nучителей</string>
+    <string name="analytics_stat_absences">пропусков</string>
+
+    <!-- зона роста -->
+    <string name="growth_subtitle">Что подтянуть до конца четверти</string>
+    <string name="growth_goal_title">Цель: %1$s к концу четверти</string>
+    <string name="growth_now">Сейчас %1$s</string>
+    <string name="growth_left">Осталось %1$s балла</string>
+    <string name="growth_goal_done">Цель достигнута</string>
+    <string name="growth_points_title">Точки роста</string>
+    <string name="growth_badge_zone">Зона роста</string>
+    <string name="growth_badge_stability">Нужна стабильность</string>
+    <string name="growth_badge_down">Тренд вниз</string>
+    <string name="growth_avg_line">Средний балл %1$s%% · можно поднять оценками</string>
+    <string name="growth_plan_btn">Запланировать</string>
+    <string name="growth_achievements">Достижения</string>
+    <string name="growth_ach_1">10 подряд\nбез двоек</string>
+    <string name="growth_ach_2">Неделя без\nпропусков</string>
+    <string name="growth_ach_3">Рост на\n0,5 балла</string>
+    <string name="growth_week_plan">План на неделю</string>
+    <string name="growth_plan_empty">На этот день домашних заданий нет.</string>
+    <string name="growth_plan_repeat">Повторить «%1$s» · 20 мин</string>
 </resources>
