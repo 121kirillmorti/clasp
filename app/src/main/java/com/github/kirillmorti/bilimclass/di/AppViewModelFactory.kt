@@ -21,7 +21,7 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
         modelClass.isAssignableFrom(AuthViewModel::class.java) ->
-            AuthViewModel(container.loginUseCase, container.repository) as T
+            AuthViewModel(container.repository) as T
 
         modelClass.isAssignableFrom(DiaryViewModel::class.java) ->
             DiaryViewModel(container.observeDiary, container.syncUseCase) as T

@@ -118,6 +118,7 @@ fun createAuthenticatedClient(session: SessionManager, refresher: TokenRefresher
         defaultRequest {
             url(ApiConfig.BASE_URL)
             ApiConfig.EXTRA_HEADERS.forEach { (key, value) -> header(key, value) }
+            session.mathrixId()?.let { header("X-Mathrix", it) }
             session.cookieHeader()?.let { header("Cookie", it) }
         }
     }

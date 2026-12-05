@@ -20,7 +20,19 @@ interface BilimClassRepository {
     fun observeLessons(): Flow<List<Lesson>>
     fun observeMarks(): Flow<List<Mark>>
     suspend fun sync(from: LocalDate, to: LocalDate): Result<Unit>
-    suspend fun login(login: String, password: String): Result<SessionInfo>
+    suspend fun login(
+        login: String,
+        password: String,
+        turnstileToken: String? = null,
+        mathrix: String? = null,
+    ): Result<SessionInfo>
+
+    /** Завершает вход после WebView: access-токен пришёл из JS-моста, refresh — из cookie `r_t`. */
+    suspend fun completeWebLogin(
+        accessToken: String,
+        refreshToken: String?,
+        cookieHeader: String?,
+    ): Result<SessionInfo>
     suspend fun logout()
 
     /** Удаляет локальный кэш (уроки, оценки, домашку, книги), не трогая сессию. */

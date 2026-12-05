@@ -197,7 +197,9 @@ class HomeViewModel(
     private fun refresh() {
         viewModelScope.launch {
             _ui.update { it.copy(refreshing = true) }
-            syncUseCase().onFailure { _ui.update { s -> s.copy(error = s.error ?: it.message) } }
+            syncUseCase().onFailure {
+                _ui.update { s -> s.copy(error = s.error ?: it.message) }
+            }
             _ui.update { it.copy(refreshing = false) }
         }
     }

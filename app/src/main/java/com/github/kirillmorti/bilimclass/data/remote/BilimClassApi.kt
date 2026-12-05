@@ -47,12 +47,12 @@ class BilimClassApiImpl(
     private val session: SessionManager,
 ) : BilimClassApi {
 
-    /** POST /api/v2/os/login, заголовок X-Mathrix генерируется SPA на клиенте. */
+    /** POST /api/v2/os/login; X-Mathrix = UUID из cookie `gmtx`, как в SPA. */
     override suspend fun login(request: LoginRequestDto): Pair<LoginResponseDto, String?> {
         val response = plainClient.post {
             url(loginUrl(ApiConfig.Endpoints.LOGIN))
             header("Accept", "application/json")
-            header("X-Mathrix", java.util.UUID.randomUUID().toString())
+            header("X-Mathrix", session.ensureMathrixId())
             contentType(ContentType.Application.Json)
             setBody(request)
         }
@@ -68,6 +68,8 @@ class BilimClassApiImpl(
      */
     override suspend fun schedule(from: String, to: String): ScheduleResponseDto {
         val days = mutableListOf<ScheduleDayDto>()
+        var lastError: Throwable? = null
+        var ok = 0
         weekDates(from, to).forEach { date ->
             runCatching {
                 val path = if (session.isParent()) {
@@ -86,7 +88,12 @@ class BilimClassApiImpl(
                         session.groupId()?.let { parameter("groupId", it) }
                     },
                 )
-            }.getOrNull()?.pickDays()?.let(days::addAll)
+            }
+                .onSuccess { ok++; it.pickDays().let(days::addAll) }
+                .onFailure { e -> lastError = e }
+        }
+        if (ok == 0) {
+            throw (lastError ?: IllegalStateException("Расписание: сервер не вернул ни одной недели"))
         }
         return ScheduleResponseDto(days = days)
     }
@@ -97,6 +104,8 @@ class BilimClassApiImpl(
      */
     override suspend fun marks(from: String, to: String): MarksResponseDto {
         val all = LinkedHashMap<String, com.github.kirillmorti.bilimclass.data.remote.dto.MarkEntryDto>()
+        var lastError: Throwable? = null
+        var ok = 0
         weekDates(from, to).forEach { date ->
             runCatching {
                 val token = session.chatToken()?.takeIf { it.isNotBlank() } ?: session.accessToken().orEmpty()
@@ -111,7 +120,12 @@ class BilimClassApiImpl(
                         parameter("date", date)
                     },
                 )
-            }.getOrNull()?.pickMarks()?.let(all::putAll)
+            }
+                .onSuccess { ok++; it.pickMarks().let(all::putAll) }
+                .onFailure { e -> lastError = e }
+        }
+        if (ok == 0) {
+            throw (lastError ?: IllegalStateException("Оценки: сервер не вернул ни одной недели"))
         }
         return MarksResponseDto(marks = all)
     }

@@ -64,6 +64,7 @@
     <string name="books_importing">Импорт…</string>
     <string name="books_import_success">Книга «%1$s» импортирована</string>
     <string name="books_import_error">Не удалось импортировать PDF</string>
+    <string name="books_not_pdf_error">Файл не похож на PDF (возможно, сайт отдал HTML-страницу или другой формат). Скачайте именно .pdf.</string>
     <string name="books_library_empty">Книг пока нет. Нажмите «Импорт PDF», чтобы добавить учебник.</string>
     <string name="books_pages">%1$d стр.</string>
     <string name="books_imported_at">Импортирована %1$s</string>
@@ -110,6 +111,11 @@
     <string name="auth_register_message">Учётную запись ученика или родителя выдаёт школа на платформе bilimclass.kz. Используйте логин и пароль от школьного дневника.</string>
     <string name="auth_empty_error">Введите логин и пароль</string>
     <string name="auth_network_error">Ошибка сети — проверьте соединение</string>
+    <string name="auth_captcha_title">Проверка безопасности</string>
+    <string name="auth_captcha_subtitle">Выполняем вход через официальный сайт BilimClass…</string>
+    <string name="auth_captcha_hint">Если Cloudflare попросит подтверждение, выполните его на странице ниже.</string>
+    <string name="auth_captcha_cancel">Отмена</string>
+    <string name="auth_captcha_error">Не удалось подтвердить, что вы не робот. Попробуйте войти ещё раз.</string>
 
     <!-- главная -->
     <string name="home_greeting">Привет, %1$s!</string>

@@ -89,6 +89,14 @@ private fun readPageCount(file: File): Int {
     }
 }
 
+/** Проверяет сигнатуру PDF: без неё PdfRenderer упадёт с «Unable to load the document!». */
+private fun isPdfFile(file: File): Boolean {
+    if (file.length() < 5) return false
+    val magic = ByteArray(5)
+    file.inputStream().use { it.read(magic) }
+    return magic.contentEquals("%PDF-".toByteArray())
+}
+
 private fun displayName(context: Context, uri: Uri): String {
     var name: String? = null
     try {
@@ -165,6 +173,9 @@ class BooksLibraryViewModel(
                 FileOutputStream(target).use { output -> input.copyTo(output) }
             } ?: throw IOException("Cannot read the selected document")
             copied = true
+            if (!isPdfFile(target)) {
+                throw IOException(appContext.getString(R.string.books_not_pdf_error))
+            }
             val book = BookEntity(
                 id = id,
                 name = displayName(appContext, uri),

@@ -64,6 +64,7 @@
     <string name="books_importing">Импортталуда…</string>
     <string name="books_import_success">«%1$s» кітабы импортталды</string>
     <string name="books_import_error">PDF импорттау мүмкін болмады</string>
+    <string name="books_not_pdf_error">Бұл файл PDF-ға ұқсамайды (сайт HTML-бетін немесе басқа форматты берген болуы мүмкін). Нақты .pdf-ді жүктеп алыңыз.</string>
     <string name="books_library_empty">Кітап жоқ. Оқулық қосу үшін «PDF импорттау» түймесін басыңыз.</string>
     <string name="books_pages">%1$d бет</string>
     <string name="books_imported_at">Импортталды: %1$s</string>
@@ -110,6 +111,11 @@
     <string name="auth_register_message">Оқушы немесе ата-ана аккаунтын мектеп bilimclass.kz платформасында береді. Мектеп күнделігінің логині мен құпия сөзін енгізіңіз.</string>
     <string name="auth_empty_error">Логин мен құпия сөзді енгізіңіз</string>
     <string name="auth_network_error">Желі қатесі — қосылымды тексеріңіз</string>
+    <string name="auth_captcha_title">Қауіпсіздік тексерісі</string>
+    <string name="auth_captcha_subtitle">BilimClass ресми сайты арқылы кіріп жатырмыз…</string>
+    <string name="auth_captcha_hint">Cloudflare растауды сұраса, төмендегі бетте орындаңыз.</string>
+    <string name="auth_captcha_cancel">Болдырмау</string>
+    <string name="auth_captcha_error">Робот еместігіңізді растау мүмкін болмады. Қайта кіріп көріңіз.</string>
 
     <!-- басты бет -->
     <string name="home_greeting">Сәлем, %1$s!</string>

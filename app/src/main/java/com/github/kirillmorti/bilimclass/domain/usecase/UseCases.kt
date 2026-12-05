@@ -25,8 +25,12 @@ import java.time.LocalDateTime
 import kotlin.math.max
 
 class LoginUseCase(private val repo: BilimClassRepository) {
-    suspend operator fun invoke(login: String, password: String): Result<SessionInfo> =
-        repo.login(login.trim(), password)
+    suspend operator fun invoke(
+        login: String,
+        password: String,
+        turnstileToken: String? = null,
+        mathrix: String? = null,
+    ): Result<SessionInfo> = repo.login(login.trim(), password, turnstileToken, mathrix)
 }
 
 class LogoutUseCase(private val repo: BilimClassRepository) {

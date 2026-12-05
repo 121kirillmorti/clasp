@@ -40,6 +40,10 @@ class BilimClassRepositoryImpl(
         // Сервер ждёт dd.MM.yyyy; API сам разбивает диапазон на недели.
         val fromRaw = from.format(BILIM_DATE)
         val toRaw = to.format(BILIM_DATE)
+        // После входа через WebView контекст профиля мог не сохраниться — догружаем его.
+        if (session.schoolId().isNullOrBlank()) {
+            refreshProfile()
+        }
 
         val lessons = api.schedule(fromRaw, toRaw).pickDays().toLessonEntities()
         val marks = api.marks(fromRaw, toRaw).pickMarks().map { (key, dto) -> dto.toEntity(key) }
@@ -52,8 +56,18 @@ class BilimClassRepositoryImpl(
         // С cached данными работает весь UI, даже если следующая sync упадёт.
     }
 
-    override suspend fun login(login: String, password: String): Result<SessionInfo> = runCatching {
-        val request = LoginRequestDto(login = login.trim(), password = password)
+    override suspend fun login(
+        login: String,
+        password: String,
+        turnstileToken: String?,
+        mathrix: String?,
+    ): Result<SessionInfo> = runCatching {
+        mathrix?.takeIf { it.isNotBlank() }?.let(session::saveMathrix)
+        val request = LoginRequestDto(
+            login = login.trim(),
+            password = password,
+            turnstileResponse = turnstileToken?.takeIf { it.isNotBlank() },
+        )
         val (body, _) = api.login(request)
         if (body.success == false || !body.errorText().isNullOrBlank()) {
             throw IllegalStateException(body.errorText() ?: "Неверный логин или пароль")
@@ -61,8 +75,39 @@ class BilimClassRepositoryImpl(
         if (!session.isLoggedIn()) {
             throw IllegalStateException("Сервер не вернул токен или cookie — проверьте заголовки в ApiConfig")
         }
-        // Подтягиваем профиль, чтобы сохранить имя, школу и класс (login-ответ их не отдаёт).
-        api.profile()?.let { profile ->
+        refreshProfile()
+        session.sessionInfo()
+    }
+
+    /**
+     * Вход через официальную страницу в WebView: SPA сам решает Turnstile и отдаёт
+     * access-токен в JS-мост `Android.refreshToken`, а refresh-токен кладёт в cookie `r_t`.
+     */
+    override suspend fun completeWebLogin(
+        accessToken: String,
+        refreshToken: String?,
+        cookieHeader: String?,
+    ): Result<SessionInfo> = runCatching {
+        if (accessToken.isBlank()) {
+            throw IllegalStateException("Сервер не вернул access-токен")
+        }
+        session.saveTokens(accessToken, refreshToken, null)
+        session.saveCookieHeader(cookieHeader)
+        cookieHeader
+            ?.split(';')
+            ?.map { it.trim() }
+            ?.firstOrNull { it.startsWith("gmtx=") }
+            ?.substringAfter('=')
+            ?.takeIf { it.isNotBlank() }
+            ?.let(session::saveMathrix)
+        refreshProfile()
+        session.sessionInfo()
+    }
+
+    /** Подтягиваем профиль, чтобы сохранить имя, школу и класс (login-ответ их не отдаёт). */
+    private suspend fun refreshProfile() {
+        // Профиль не критичен для входа: если сервер его не отдал, вход всё равно считается успешным.
+        runCatching { api.profile() }.getOrNull()?.let { profile ->
             session.saveLogin(profile.displayName() ?: profile.firstNameValue() ?: session.login())
             session.saveContext(
                 role = profile.roleName() ?: session.role(),
@@ -81,7 +126,6 @@ class BilimClassRepositoryImpl(
                 className = profile.groupNameValue(),
             )
         }
-        session.sessionInfo()
     }
 
     override suspend fun logout() {

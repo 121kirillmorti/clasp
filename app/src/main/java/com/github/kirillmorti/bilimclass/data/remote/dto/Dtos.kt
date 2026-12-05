@@ -45,11 +45,17 @@ fun JsonElement?.asTextValue(): String? = asFlexibleString()
     ?: field("content").asFlexibleString()
     ?: field("comment").asFlexibleString()
 
-/** Тело логина из VLandingPage: fetchLogin({login, password}). */
+/** Тело логина из VLandingPage: fetchLogin({login, password, captchaToken}). */
 @Serializable
 data class LoginRequestDto(
     val login: String? = null,
     val password: String? = null,
+    /**
+     * Cloudflare Turnstile: SPA кладёт токен в поле `cf-turnstile-response`.
+     * Без него API отвечает 412 captcha_failed.
+     */
+    @kotlinx.serialization.SerialName("cf-turnstile-response")
+    val turnstileResponse: String? = null,
 )
 
 /**
