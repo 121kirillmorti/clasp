@@ -43,6 +43,16 @@ fun applyLanguage(context: Context): Context {
 /** WebView тоже должен загружаться с нужным языком (для okulyk.kz). */
 fun webViewLocale(lang: String): String = if (lang == "kk") "kk-KZ" else "ru-RU"
 
+/** Ближайшая Activity — нужна для recreate() после смены языка. */
+fun Context.findActivity(): android.app.Activity? {
+    var ctx: Context = this
+    while (ctx is android.content.ContextWrapper) {
+        if (ctx is android.app.Activity) return ctx
+        ctx = ctx.baseContext
+    }
+    return null
+}
+
 @Suppress("unused")
 private fun configureWebViewLocale(webView: WebView, context: Context) {
     webView.settings.userAgentString = webView.settings.userAgentString + " " + webViewLocale(savedLanguage(context))

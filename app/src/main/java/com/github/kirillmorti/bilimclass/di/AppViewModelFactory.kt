@@ -12,6 +12,7 @@ import com.github.kirillmorti.bilimclass.presentation.auth.AuthViewModel
 import com.github.kirillmorti.bilimclass.presentation.diary.DiaryViewModel
 import com.github.kirillmorti.bilimclass.presentation.growth.GrowthViewModel
 import com.github.kirillmorti.bilimclass.presentation.home.HomeViewModel
+import com.github.kirillmorti.bilimclass.presentation.more.MoreViewModel
 import com.github.kirillmorti.bilimclass.presentation.radar.RadarViewModel
 import com.github.kirillmorti.bilimclass.presentation.schedule.ScheduleViewModel
 import com.github.kirillmorti.bilimclass.presentation.settings.SettingsViewModel
@@ -61,6 +62,17 @@ class AppViewModelFactory(private val container: AppContainer) : ViewModelProvid
 
         modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
             SettingsViewModel(container.settings, container.logoutUseCase) as T
+
+        modelClass.isAssignableFrom(MoreViewModel::class.java) ->
+            MoreViewModel(
+                context = container.appContext,
+                profileStore = container.localProfile,
+                growthPlanStore = container.growthPlan,
+                reminderStore = container.reminders,
+                settings = container.settings,
+                repository = container.repository,
+                logoutUseCase = container.logoutUseCase,
+            ) as T
 
         else -> throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
     }

@@ -9,6 +9,7 @@ import android.content.Context
 import com.github.kirillmorti.bilimclass.data.local.db.AppDatabase
 import com.github.kirillmorti.bilimclass.data.local.profile.GrowthPlanStore
 import com.github.kirillmorti.bilimclass.data.local.profile.LocalProfileStore
+import com.github.kirillmorti.bilimclass.data.local.profile.ReminderStore
 import com.github.kirillmorti.bilimclass.data.local.secure.SessionManager
 import com.github.kirillmorti.bilimclass.data.remote.BilimClassApiImpl
 import com.github.kirillmorti.bilimclass.data.remote.TokenRefresher
@@ -28,11 +29,12 @@ import com.github.kirillmorti.bilimclass.domain.usecase.SetHomeworkDoneUseCase
 import com.github.kirillmorti.bilimclass.domain.usecase.SyncUseCase
 
 class AppContainer(context: Context) {
-    private val appContext = context.applicationContext
+    val appContext: Context = context.applicationContext
 
     val session: SessionManager = SessionManager(appContext)
     val localProfile: LocalProfileStore = LocalProfileStore(appContext)
     val growthPlan: GrowthPlanStore = GrowthPlanStore(appContext)
+    val reminders: ReminderStore = ReminderStore(appContext)
     private val refresher = TokenRefresher(session)
     private val plainClient = createUnauthenticatedClient()
     private val authClient = createAuthenticatedClient(session, refresher)

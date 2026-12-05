@@ -22,11 +22,12 @@ data class LocalProfile(
 
 class LocalProfileStore(context: Context) {
     private val prefs = context.getSharedPreferences("bilimclass_profile", Context.MODE_PRIVATE)
+    private val defaultName = context.getString(com.github.kirillmorti.bilimclass.R.string.home_default_name)
     private val _profile = MutableStateFlow(readProfile())
     val profile: StateFlow<LocalProfile> = _profile.asStateFlow()
 
     private fun readProfile(): LocalProfile = LocalProfile(
-        name = prefs.getString(KEY_NAME, DEFAULT_NAME)?.takeIf { it.isNotBlank() } ?: DEFAULT_NAME,
+        name = prefs.getString(KEY_NAME, defaultName)?.takeIf { it.isNotBlank() } ?: defaultName,
         avatarUri = prefs.getString(KEY_AVATAR, null),
         className = prefs.getString(KEY_CLASS, "") ?: "",
         schoolNumber = prefs.getString(KEY_SCHOOL, "") ?: "",
@@ -34,7 +35,7 @@ class LocalProfileStore(context: Context) {
     )
 
     fun setName(name: String) {
-        val clean = name.trim().ifBlank { DEFAULT_NAME }
+        val clean = name.trim().ifBlank { defaultName }
         prefs.edit().putString(KEY_NAME, clean).apply()
         _profile.value = _profile.value.copy(name = clean)
     }
@@ -51,7 +52,7 @@ class LocalProfileStore(context: Context) {
         schoolNumber: String,
         nickname: String = _profile.value.nickname,
     ) {
-        val cleanName = name.trim().ifBlank { DEFAULT_NAME }
+        val cleanName = name.trim().ifBlank { defaultName }
         val cleanClass = className.trim()
         val cleanSchool = schoolNumber.trim()
         val cleanNick = nickname.trim()
@@ -71,11 +72,10 @@ class LocalProfileStore(context: Context) {
 
     fun clear() {
         prefs.edit().clear().apply()
-        _profile.value = LocalProfile()
+        _profile.value = LocalProfile(name = defaultName)
     }
 
     private companion object {
-        const val DEFAULT_NAME = "Ученик"
         const val KEY_NAME = "name"
         const val KEY_AVATAR = "avatar"
         const val KEY_CLASS = "class_name"

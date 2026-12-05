@@ -1,7 +1,8 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Theme settings: colors, text size, safe shapes, AMOLED and logout.
+ * Оформление: цвета, размер текста, форма карточек, язык и выход.
+ * Official APK is not modified or decompiled.
  */
 package com.github.kirillmorti.bilimclass.presentation.settings
 
@@ -25,16 +26,22 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.github.kirillmorti.bilimclass.R
 import com.github.kirillmorti.bilimclass.core.designsystem.AppShapeStyle
 import com.github.kirillmorti.bilimclass.core.designsystem.ExpressiveCapsule
 import com.github.kirillmorti.bilimclass.core.designsystem.SectionTitle
 import com.github.kirillmorti.bilimclass.core.designsystem.ThemeMode
 import com.github.kirillmorti.bilimclass.core.designsystem.ThemeSettings
+import com.github.kirillmorti.bilimclass.core.util.findActivity
+import com.github.kirillmorti.bilimclass.core.util.saveLanguage
+import com.github.kirillmorti.bilimclass.core.util.savedLanguage
 import com.github.kirillmorti.bilimclass.domain.repository.SettingsRepository
 import com.github.kirillmorti.bilimclass.domain.usecase.LogoutUseCase
 import kotlinx.coroutines.flow.StateFlow
@@ -75,7 +82,7 @@ fun SettingsScreen(
 ) {
     val vm: SettingsViewModel = viewModel(factory = factory)
     val theme by vm.ui.collectAsState()
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
@@ -84,40 +91,45 @@ fun SettingsScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionTitle("Оформление", "Динамические цвета обоев доступны на Android 12+.")
+        SectionTitle(
+            title = stringResource(R.string.settings_appearance_title),
+            subtitle = stringResource(R.string.settings_appearance_hint),
+        )
 
-        Text(androidx.compose.ui.res.stringResource(com.github.kirillmorti.bilimclass.R.string.language_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ExpressiveCapsule(
-                text = androidx.compose.ui.res.stringResource(com.github.kirillmorti.bilimclass.R.string.lang_ru),
-                selected = com.github.kirillmorti.bilimclass.core.util.savedLanguage(context) == "ru",
+                text = stringResource(R.string.lang_ru),
+                selected = savedLanguage(context) == "ru",
                 onClick = {
-                    com.github.kirillmorti.bilimclass.core.util.saveLanguage(context, "ru")
+                    saveLanguage(context, "ru")
                     context.findActivity()?.recreate()
                 },
             )
             ExpressiveCapsule(
-                text = androidx.compose.ui.res.stringResource(com.github.kirillmorti.bilimclass.R.string.lang_kk),
-                selected = com.github.kirillmorti.bilimclass.core.util.savedLanguage(context) == "kk",
+                text = stringResource(R.string.lang_kk),
+                selected = savedLanguage(context) == "kk",
                 onClick = {
-                    com.github.kirillmorti.bilimclass.core.util.saveLanguage(context, "kk")
+                    saveLanguage(context, "kk")
                     context.findActivity()?.recreate()
                 },
             )
         }
 
-        Text("Тема", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ThemeMode.entries.forEach { mode ->
                 ExpressiveCapsule(
-                    text = when (mode) {
-                        ThemeMode.SYSTEM -> "Системная"
-                        ThemeMode.LIGHT -> "Светлая"
-                        ThemeMode.DARK -> "Тёмная"
-                    },
+                    text = stringResource(
+                        when (mode) {
+                            ThemeMode.SYSTEM -> R.string.settings_theme_system
+                            ThemeMode.LIGHT -> R.string.settings_theme_light
+                            ThemeMode.DARK -> R.string.settings_theme_dark
+                        },
+                    ),
                     selected = theme.mode == mode,
                     onClick = { vm.onEvent(SettingsEvent.Mode(mode)) },
                 )
@@ -126,8 +138,12 @@ fun SettingsScreen(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("AMOLED-тёмная", style = MaterialTheme.typography.titleMedium)
-                Text("Чисто чёрный фон #000000", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.settings_amoled), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.settings_amoled_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Switch(
                 checked = theme.amoled,
@@ -137,23 +153,23 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(4.dp))
-        Text("Размер текста", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_text_size), style = MaterialTheme.typography.titleMedium)
         Text(
-            " ${(theme.textScale * 100).toInt()}% — применяется ко всем экранам",
+            stringResource(R.string.settings_text_size_value, (theme.textScale * 100).toInt()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Slider(
             value = theme.textScale,
             onValueChange = { vm.onEvent(SettingsEvent.TextScale(it)) },
-            valueRange = 0.85f..1.35f,
-            steps = 10,
+            valueRange = 0.85f..1.3f,
+            steps = 8,
         )
 
         Spacer(Modifier.height(4.dp))
-        Text("Форма карточек", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_shape), style = MaterialTheme.typography.titleMedium)
         Text(
-            "Скруглённая — текст не срезается. Фигурная — эффект Material 3 Expressive.",
+            stringResource(R.string.settings_shape_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -163,11 +179,13 @@ fun SettingsScreen(
         ) {
             AppShapeStyle.entries.forEach { style ->
                 ExpressiveCapsule(
-                    text = when (style) {
-                        AppShapeStyle.ROUNDED -> "Скруглённая"
-                        AppShapeStyle.SOFT -> "Мягкая"
-                        AppShapeStyle.EXPRESSIVE -> "Фигурная"
-                    },
+                    text = stringResource(
+                        when (style) {
+                            AppShapeStyle.ROUNDED -> R.string.settings_shape_rounded
+                            AppShapeStyle.SOFT -> R.string.settings_shape_soft
+                            AppShapeStyle.EXPRESSIVE -> R.string.settings_shape_expressive
+                        },
+                    ),
                     selected = theme.shapeStyle == style,
                     onClick = { vm.onEvent(SettingsEvent.ShapeStyleChanged(style)) },
                 )
@@ -175,20 +193,14 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(16.dp))
-        Button(onClick = {
-            vm.onEvent(SettingsEvent.Logout)
-            onLoggedOut()
-        }) {
-            Text("Выйти из аккаунта")
+        Button(
+            onClick = {
+                vm.onEvent(SettingsEvent.Logout)
+                onLoggedOut()
+            },
+            modifier = Modifier.height(48.dp),
+        ) {
+            Text(stringResource(R.string.settings_logout))
         }
     }
-}
-
-private fun android.content.Context.findActivity(): android.app.Activity? {
-    var ctx = this
-    while (ctx is android.content.ContextWrapper) {
-        if (ctx is android.app.Activity) return ctx
-        ctx = ctx.baseContext
-    }
-    return null
 }

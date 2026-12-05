@@ -39,7 +39,9 @@ import com.github.kirillmorti.bilimclass.core.util.formatTime
 import com.github.kirillmorti.bilimclass.core.util.pretty
 import com.github.kirillmorti.bilimclass.presentation.MainActivity
 import kotlinx.coroutines.flow.first
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
 class BilimClassWidget : GlanceAppWidget() {
@@ -50,11 +52,30 @@ class BilimClassWidget : GlanceAppWidget() {
 
         val cabinetUnspecified = context.getString(R.string.cabinet_unspecified)
         val today = LocalDate.now()
+        val now = LocalDateTime.now()
         val nearest = lessons
             .filter { it.date != null && !it.date!!.isBefore(today) }
             .sortedWith(compareBy<com.github.kirillmorti.bilimclass.domain.model.Lesson> { it.date }
                 .thenBy { it.timeStart })
             .firstOrNull()
+        val countdown = nearest?.let { lesson ->
+            val startTime = lesson.timeStart ?: return@let null
+            val endTime = lesson.timeEnd ?: return@let null
+            if (lesson.date != today) return@let null
+            val start = today.atTime(startTime)
+            val end = today.atTime(endTime)
+            when {
+                now.isBefore(start) -> context.getString(
+                    R.string.widget_in_minutes,
+                    Duration.between(now, start).toMinutes().coerceAtLeast(1),
+                )
+                now.isBefore(end) -> context.getString(
+                    R.string.widget_now_left,
+                    Duration.between(now, end).toMinutes().coerceAtLeast(1),
+                )
+                else -> null
+            }
+        }
 
         provideContent {
             GlanceTheme {
@@ -67,22 +88,35 @@ class BilimClassWidget : GlanceAppWidget() {
                         .clickable(actionStartActivity<MainActivity>()),
                 ) {
                     Text(
-                        "BilimClass · ${formatDate(today)}",
+                        context.getString(R.string.widget_header, formatDate(today)),
                         style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontWeight = FontWeight.Bold),
                     )
                     Spacer(GlanceModifier.height(8.dp))
                     if (nearest == null) {
-                        Text("Ближайших уроков нет", style = TextStyle(color = GlanceTheme.colors.onSurface))
+                        Text(
+                            context.getString(R.string.widget_no_lessons),
+                            style = TextStyle(color = GlanceTheme.colors.onSurface),
+                        )
                     } else {
                         Text(
                             nearest.title,
                             style = TextStyle(color = GlanceTheme.colors.onSurface, fontWeight = FontWeight.Bold),
                         )
                         Text(
-                            "${formatTime(nearest.timeStart)}–${formatTime(nearest.timeEnd)} · " +
-                                (nearest.cabinet?.takeIf { it.isNotBlank() } ?: cabinetUnspecified),
+                            context.getString(
+                                R.string.widget_lesson_meta,
+                                formatTime(nearest.timeStart),
+                                formatTime(nearest.timeEnd),
+                                nearest.cabinet?.takeIf { it.isNotBlank() } ?: cabinetUnspecified,
+                            ),
                             style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant),
                         )
+                        if (countdown != null) {
+                            Text(
+                                countdown,
+                                style = TextStyle(color = GlanceTheme.colors.primary, fontWeight = FontWeight.Bold),
+                            )
+                        }
                     }
                     Spacer(GlanceModifier.height(8.dp))
                     val top = subjects.filter { it.averagePercent != null }
@@ -102,7 +136,10 @@ class BilimClassWidget : GlanceAppWidget() {
                         }
                     }
                     if (top.isEmpty()) {
-                        Text("Оценки появятся после синхронизации", style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant))
+                        Text(
+                            context.getString(R.string.widget_no_marks),
+                            style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant),
+                        )
                     }
                 }
             }

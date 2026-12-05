@@ -91,6 +91,13 @@ class BilimClassRepositoryImpl(
         db.homeworkDao().clear()
     }
 
+    override suspend fun clearLocalData() {
+        db.lessonDao().clear()
+        db.markDao().clear()
+        db.homeworkDao().clear()
+        db.bookDao().clear()
+    }
+
     override suspend fun setHomeworkDone(uuid: String, done: Boolean) {
         // INSERT ... REPLACE, потому что строки для ещё не отмеченных уроков в БД нет.
         db.homeworkDao().insert(

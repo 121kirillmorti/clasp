@@ -22,6 +22,10 @@ interface BilimClassRepository {
     suspend fun sync(from: LocalDate, to: LocalDate): Result<Unit>
     suspend fun login(login: String, password: String): Result<SessionInfo>
     suspend fun logout()
+
+    /** Удаляет локальный кэш (уроки, оценки, домашку, книги), не трогая сессию. */
+    suspend fun clearLocalData()
+
     suspend fun setHomeworkDone(uuid: String, done: Boolean)
     fun observeHomeworkDone(uuid: String): Flow<Boolean>
     fun observeHomeworkStates(): Flow<Map<String, Boolean>>

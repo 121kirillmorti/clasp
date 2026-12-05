@@ -92,4 +92,10 @@ interface BookDao {
 
     @Query("DELETE FROM books WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("SELECT * FROM books")
+    suspend fun allOnce(): List<BookEntity>
+
+    @Query("DELETE FROM books")
+    suspend fun clear()
 }

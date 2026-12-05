@@ -22,7 +22,7 @@
     <string name="title_ocr">Мәтінді тану</string>
     <string name="title_books">Кітапты жүктеу</string>
     <string name="title_about">Қолданба туралы</string>
-    <string name="title_settings">Тақырып</string>
+    <string name="title_settings">Параметрлер</string>
 
     <!-- кесте: кабинет және күндер -->
     <string name="cabinet_unspecified">Кабинет көрсетілмеген</string>
@@ -213,4 +213,78 @@
     <string name="growth_week_plan">Апта жоспары</string>
     <string name="growth_plan_empty">Бұл күнге үй тапсырмасы жоқ.</string>
     <string name="growth_plan_repeat">«%1$s» қайталау · 20 мин</string>
+
+    <!-- «Тағы» қойындысы -->
+    <string name="tab_more">Тағы</string>
+    <string name="more_title">Тағы</string>
+    <string name="more_section_tools">Құралдар</string>
+    <string name="more_section_settings">Параметрлер</string>
+    <string name="more_section_about">Қолданба туралы</string>
+    <string name="more_edit_profile">Профильді өзгерту</string>
+    <string name="more_profile_name">Аты</string>
+    <string name="more_profile_school">Мектеп нөмірі</string>
+    <string name="more_profile_class">Сынып</string>
+    <string name="more_school_class_format">№ %1$s мектеп · %2$s сынып</string>
+    <string name="more_school_only_format">№ %1$s мектеп</string>
+    <string name="more_class_only_format">%1$s сынып</string>
+    <string name="more_school_class_unset">Мектеп пен сыныпты көрсетіңіз</string>
+    <string name="more_appearance_hint">Тақырып, тіл, мәтін өлшемі және карточка пішіні</string>
+    <string name="more_notifications">Сабақ туралы еске салулар</string>
+    <string name="more_notifications_hint">Сабақ басталғанға 15 минут бұрын, тек құрылғыда</string>
+    <string name="more_export_ics">Күнтізбеге экспорт (.ics)</string>
+    <string name="more_export_ics_hint">Файл тек сіздің әрекетіңізбен жасалады</string>
+    <string name="more_export_json">Деректерді экспорттау (.json)</string>
+    <string name="more_export_json_hint">Профиль, кесте, бағалар және параметрлер</string>
+    <string name="more_reset">Жергілікті деректерді тазалау</string>
+    <string name="more_reset_hint">Осы құрылғыдағы кэш, профиль және кітаптар жойылады</string>
+    <string name="more_reset_title">Деректерді тазалау керек пе?</string>
+    <string name="more_reset_message">Сақталған сабақтар, бағалар, профиль, жоспар және импортталған кітаптар жойылады. BilimClass аккаунты белсенді күйінде қалады.</string>
+    <string name="more_reset_confirm">Тазалау</string>
+    <string name="more_reset_done">Жергілікті деректер тазаланды</string>
+    <string name="more_export_success">Файл сақталды</string>
+    <string name="more_export_error">Файлды сақтау мүмкін болмады</string>
+    <string name="more_permission_denied">Хабарламаларға рұқсат берілмеді — Android параметрлерінен қосыңыз</string>
+    <string name="more_logout">Аккаунттан шығу</string>
+    <string name="action_back">Артқа</string>
+    <string name="action_save">Сақтау</string>
+    <string name="action_cancel">Болдырмау</string>
+
+    <!-- безендіру параметрлері -->
+    <string name="settings_appearance_title">Безендіру</string>
+    <string name="settings_appearance_hint">Clasp қара палитрасы, мәтін өлшемі және карточка пішіні</string>
+    <string name="settings_theme">Тақырып</string>
+    <string name="settings_theme_system">Жүйелік</string>
+    <string name="settings_theme_light">Ашық</string>
+    <string name="settings_theme_dark">Қараңғы</string>
+    <string name="settings_amoled">AMOLED қараңғы</string>
+    <string name="settings_amoled_hint">Толық қара фон #000000</string>
+    <string name="settings_text_size">Мәтін өлшемі</string>
+    <string name="settings_text_size_value">%1$d%% — барлық экрандарға қолданылады</string>
+    <string name="settings_shape">Карточка пішіні</string>
+    <string name="settings_shape_hint">Дөңгеленген — мәтін қиылмайды. Пішінді — Material 3 Expressive әсері.</string>
+    <string name="settings_shape_rounded">Дөңгеленген</string>
+    <string name="settings_shape_soft">Жұмсақ</string>
+    <string name="settings_shape_expressive">Пішінді</string>
+    <string name="settings_logout">Аккаунттан шығу</string>
+
+    <!-- сабақ туралы хабарламалар -->
+    <string name="notif_channel_name">Сабақ туралы еске салулар</string>
+    <string name="notif_channel_description">Сабақ басталғанға 15 минут бұрын жергілікті еске салулар</string>
+    <string name="notif_lesson_soon_title">Жақында сабақ: %1$s</string>
+    <string name="notif_lesson_soon_text">%1$s–%2$s · %3$s</string>
+
+    <!-- виджет -->
+    <string name="widget_header">Clasp · %1$s</string>
+    <string name="widget_no_lessons">Жақын сабақтар жоқ</string>
+    <string name="widget_lesson_meta">%1$s–%2$s · %3$s</string>
+    <string name="widget_in_minutes">%1$d мин кейін</string>
+    <string name="widget_now_left">қазір жүріп жатыр · %1$d мин</string>
+    <string name="widget_no_marks">Бағалар синхрондаудан кейін пайда болады</string>
+
+    <!-- қолданба туралы -->
+    <string name="about_version">Нұсқа %1$s (%2$d)</string>
+    <string name="about_developer_title">Әзірлеуші туралы</string>
+    <string name="about_developer_hint">Бейресми клиент нөлден жасалған.</string>
+    <string name="about_disclaimer_title">Ескерту</string>
+    <string name="about_disclaimer">Бейресми клиент. Bilim Group Ltd / BilimLand компаниясына қатысы жоқ. Ресми APK өзгертілмейді және декомпиляцияланбайды.</string>
 </resources>

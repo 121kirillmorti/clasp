@@ -39,15 +39,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -85,11 +83,11 @@ import com.github.kirillmorti.bilimclass.presentation.analytics.AnalyticsScreen
 import com.github.kirillmorti.bilimclass.presentation.auth.AuthScreen
 import com.github.kirillmorti.bilimclass.presentation.growth.GrowthScreen
 import com.github.kirillmorti.bilimclass.presentation.home.HomeScreen
+import com.github.kirillmorti.bilimclass.presentation.more.MoreScreen
 import com.github.kirillmorti.bilimclass.presentation.schedule.ScheduleScreen
 import com.github.kirillmorti.bilimclass.presentation.settings.SettingsScreen
 import com.github.kirillmorti.bilimclass.presentation.subjectdetail.SubjectDetailScreen
 import com.github.kirillmorti.bilimclass.presentation.subjects.SubjectsScreen
-import com.github.kirillmorti.bilimclass.presentation.tools.ToolsScreen
 import com.github.kirillmorti.bilimclass.presentation.ocr.OcrScreen
 import com.github.kirillmorti.bilimclass.presentation.ocr.OCR_SOURCE_PDF
 import com.github.kirillmorti.bilimclass.presentation.books.BooksScreen
@@ -104,7 +102,7 @@ private val tabs = listOf(
     Tab("subjects", R.string.tab_subjects, Icons.Rounded.School),
     Tab("analytics", R.string.tab_analytics, Icons.Rounded.BarChart),
     Tab("growth", R.string.tab_growth, Icons.AutoMirrored.Rounded.TrendingUp),
-    Tab("tools", R.string.tab_tools, Icons.Rounded.AutoAwesome),
+    Tab("more", R.string.tab_more, Icons.Rounded.MoreHoriz),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -122,15 +120,15 @@ private fun AppScaffold(
 
     Scaffold(
         topBar = {
-            if (false && showTopBar && isTab) {
+            if (showTopBar && !isTab) {
                 TopAppBar(
-                    title = { Text(stringResource(titleRes), fontWeight = FontWeight.Bold) },
-                    actions = {
-                        IconButton({ navController.navigate("about") }) {
-                            Icon(Icons.Rounded.Info, "О разработчике")
-                        }
-                        IconButton({ navController.navigate("settings") }) {
-                            Icon(Icons.Rounded.Settings, "Настройки темы")
+                    title = { Text(stringResource(titleRes), fontWeight = FontWeight.Medium) },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                            )
                         }
                     },
                 )
@@ -294,18 +292,26 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
                 GrowthScreen(factory, Modifier.padding(padding))
             }
         }
-        composable("tools") {
-            AppScaffold(navController, R.string.title_tools) { padding ->
-                ToolsScreen(
-                    onOcr = { navController.navigate("ocr") },
-                    onBooks = { navController.navigate("books") },
-                    onBooksLibrary = { navController.navigate("books_library") },
+        composable("more") {
+            AppScaffold(navController, R.string.tab_more) { padding ->
+                MoreScreen(
+                    factory = factory,
                     modifier = Modifier.padding(padding),
+                    onOpenOcr = { navController.navigate("ocr") },
+                    onOpenBooks = { navController.navigate("books") },
+                    onOpenLibrary = { navController.navigate("books_library") },
+                    onOpenSettings = { navController.navigate("settings") },
+                    onOpenAbout = { navController.navigate("about") },
+                    onLoggedOut = {
+                        navController.navigate("auth") {
+                            popUpTo("home") { inclusive = true }
+                        }
+                    },
                 )
             }
         }
         composable("ocr") {
-            AppScaffold(navController, R.string.title_ocr, showTopBar = false) { padding ->
+            AppScaffold(navController, R.string.title_ocr, showTopBar = true) { padding ->
                 OcrScreen(modifier = Modifier.padding(padding))
             }
         }
@@ -319,7 +325,7 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
         ) { backStack ->
             val path = backStack.arguments?.getString("path")
             val page = backStack.arguments?.getInt("page") ?: 1
-            AppScaffold(navController, R.string.title_ocr, showTopBar = false) { padding ->
+            AppScaffold(navController, R.string.title_ocr, showTopBar = true) { padding ->
                 OcrScreen(
                     modifier = Modifier.padding(padding),
                     imagePath = path,
@@ -329,12 +335,12 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
             }
         }
         composable("books") {
-            AppScaffold(navController, R.string.title_books, showTopBar = false) { padding ->
+            AppScaffold(navController, R.string.title_books, showTopBar = true) { padding ->
                 BooksScreen(Modifier.padding(padding))
             }
         }
         composable("books_library") {
-            AppScaffold(navController, R.string.title_books_library, showTopBar = false) { padding ->
+            AppScaffold(navController, R.string.title_books_library, showTopBar = true) { padding ->
                 BooksLibraryScreen(
                     onOpenBook = { id -> navController.navigate("pdf_reader/$id") },
                     onDownload = { navController.navigate("books") },
@@ -355,17 +361,17 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
             )
         }
         composable("about") {
-            AppScaffold(navController, R.string.title_about, showTopBar = false) { padding ->
+            AppScaffold(navController, R.string.title_about, showTopBar = true) { padding ->
                 AboutScreen(Modifier.padding(padding))
             }
         }
         composable("settings") {
-            AppScaffold(navController, R.string.title_settings, showTopBar = false) { padding ->
+            AppScaffold(navController, R.string.title_settings, showTopBar = true) { padding ->
                 SettingsScreen(
                     factory = factory,
                     modifier = Modifier.padding(padding),
                     onLoggedOut = {
-                        navController.navigate("auth") { popUpTo("settings") { inclusive = true } }
+                        navController.navigate("auth") { popUpTo("home") { inclusive = true } }
                     },
                 )
             }

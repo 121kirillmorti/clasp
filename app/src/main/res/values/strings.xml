@@ -22,7 +22,7 @@
     <string name="title_ocr">Распознать текст</string>
     <string name="title_books">Скачать книгу</string>
     <string name="title_about">О приложении</string>
-    <string name="title_settings">Тема</string>
+    <string name="title_settings">Настройки</string>
 
     <!-- расписание: кабинет и даты -->
     <string name="cabinet_unspecified">Кабинет не указан</string>
@@ -213,4 +213,78 @@
     <string name="growth_week_plan">План на неделю</string>
     <string name="growth_plan_empty">На этот день домашних заданий нет.</string>
     <string name="growth_plan_repeat">Повторить «%1$s» · 20 мин</string>
+
+    <!-- вкладка «Ещё» -->
+    <string name="tab_more">Ещё</string>
+    <string name="more_title">Ещё</string>
+    <string name="more_section_tools">Инструменты</string>
+    <string name="more_section_settings">Настройки</string>
+    <string name="more_section_about">О приложении</string>
+    <string name="more_edit_profile">Изменить профиль</string>
+    <string name="more_profile_name">Имя</string>
+    <string name="more_profile_school">Номер школы</string>
+    <string name="more_profile_class">Класс</string>
+    <string name="more_school_class_format">Школа № %1$s · %2$s класс</string>
+    <string name="more_school_only_format">Школа № %1$s</string>
+    <string name="more_class_only_format">%1$s класс</string>
+    <string name="more_school_class_unset">Укажите школу и класс</string>
+    <string name="more_appearance_hint">Тема, язык, размер текста и форма карточек</string>
+    <string name="more_notifications">Напоминания об уроках</string>
+    <string name="more_notifications_hint">За 15 минут до начала урока, только локально</string>
+    <string name="more_export_ics">Экспорт в календарь (.ics)</string>
+    <string name="more_export_ics_hint">Файл создаётся только по вашему действию</string>
+    <string name="more_export_json">Экспорт данных (.json)</string>
+    <string name="more_export_json_hint">Профиль, расписание, оценки и настройки</string>
+    <string name="more_reset">Сбросить локальные данные</string>
+    <string name="more_reset_hint">Удалит кэш, профиль и книги на этом устройстве</string>
+    <string name="more_reset_title">Сбросить данные?</string>
+    <string name="more_reset_message">Будут удалены сохранённые уроки, оценки, профиль, план и импортированные книги. Аккаунт BilimClass останется активным.</string>
+    <string name="more_reset_confirm">Сбросить</string>
+    <string name="more_reset_done">Локальные данные сброшены</string>
+    <string name="more_export_success">Файл сохранён</string>
+    <string name="more_export_error">Не удалось сохранить файл</string>
+    <string name="more_permission_denied">Разрешение на уведомления не выдано — включите его в настройках Android</string>
+    <string name="more_logout">Выйти из аккаунта</string>
+    <string name="action_back">Назад</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+
+    <!-- настройки оформления -->
+    <string name="settings_appearance_title">Оформление</string>
+    <string name="settings_appearance_hint">Тёмная палитра Clasp, размер текста и форма карточек</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_amoled">AMOLED-тёмная</string>
+    <string name="settings_amoled_hint">Чисто чёрный фон #000000</string>
+    <string name="settings_text_size">Размер текста</string>
+    <string name="settings_text_size_value">%1$d%% — применяется ко всем экранам</string>
+    <string name="settings_shape">Форма карточек</string>
+    <string name="settings_shape_hint">Скруглённая — текст не срезается. Фигурная — эффект Material 3 Expressive.</string>
+    <string name="settings_shape_rounded">Скруглённая</string>
+    <string name="settings_shape_soft">Мягкая</string>
+    <string name="settings_shape_expressive">Фигурная</string>
+    <string name="settings_logout">Выйти из аккаунта</string>
+
+    <!-- уведомления об уроках -->
+    <string name="notif_channel_name">Напоминания об уроках</string>
+    <string name="notif_channel_description">Локальные напоминания за 15 минут до начала урока</string>
+    <string name="notif_lesson_soon_title">Скоро урок: %1$s</string>
+    <string name="notif_lesson_soon_text">%1$s–%2$s · %3$s</string>
+
+    <!-- виджет -->
+    <string name="widget_header">Clasp · %1$s</string>
+    <string name="widget_no_lessons">Ближайших уроков нет</string>
+    <string name="widget_lesson_meta">%1$s–%2$s · %3$s</string>
+    <string name="widget_in_minutes">через %1$d мин</string>
+    <string name="widget_now_left">идёт сейчас · %1$d мин</string>
+    <string name="widget_no_marks">Оценки появятся после синхронизации</string>
+
+    <!-- о приложении -->
+    <string name="about_version">Версия %1$s (%2$d)</string>
+    <string name="about_developer_title">О разработчике</string>
+    <string name="about_developer_hint">Неофициальный клиент создан с нуля.</string>
+    <string name="about_disclaimer_title">Дисклеймер</string>
+    <string name="about_disclaimer">Неофициальный клиент. Не связан с Bilim Group Ltd / BilimLand. Официальный APK не модифицируется и не декомпилируется.</string>
 </resources>

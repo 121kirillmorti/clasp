@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.github.kirillmorti.bilimclass.AppMetadata
@@ -57,7 +59,18 @@ fun AboutScreen(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(12.dp))
         Text(AppMetadata.APP_NAME, style = MaterialTheme.typography.headlineLarge)
-        Text("Версия ${AppMetadata.VERSION_NAME} (${AppMetadata.VERSION_CODE})", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = stringResource(R.string.app_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.about_version, AppMetadata.VERSION_NAME, AppMetadata.VERSION_CODE),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         Spacer(Modifier.height(24.dp))
         Card(
@@ -66,9 +79,15 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         ) {
             Column(Modifier.padding(20.dp)) {
-                SectionTitle("О разработчике", "Неофициальный клиент создан с нуля.")
+                SectionTitle(
+                    title = stringResource(R.string.about_developer_title),
+                    subtitle = stringResource(R.string.about_developer_hint),
+                )
                 Spacer(Modifier.height(12.dp))
-                Text("${AppMetadata.DEVELOPER_NAME} · ${AppMetadata.DEVELOPER_GITHUB_LOGIN}", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "${AppMetadata.DEVELOPER_NAME} · ${AppMetadata.DEVELOPER_GITHUB_LOGIN}",
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     AppMetadata.DEVELOPER_GITHUB_URL,
@@ -77,6 +96,15 @@ fun AboutScreen(modifier: Modifier = Modifier) {
                         textDecoration = TextDecoration.Underline,
                     ),
                     modifier = Modifier.clickable { uriHandler.openUri(AppMetadata.DEVELOPER_GITHUB_URL) },
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    AppMetadata.REPOSITORY_URL,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.primary,
+                        textDecoration = TextDecoration.Underline,
+                    ),
+                    modifier = Modifier.clickable { uriHandler.openUri(AppMetadata.REPOSITORY_URL) },
                 )
             }
         }
@@ -88,9 +116,12 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
         ) {
             Column(Modifier.padding(20.dp)) {
-                Text("Дисклеймер", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(R.string.about_disclaimer_title),
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 Spacer(Modifier.height(8.dp))
-                Text(AppMetadata.DISCLAIMER, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.about_disclaimer), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 Text(AppMetadata.DEVELOPER_CREDIT_LINE, style = MaterialTheme.typography.labelSmall)
             }
