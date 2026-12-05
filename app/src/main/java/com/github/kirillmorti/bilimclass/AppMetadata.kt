@@ -16,8 +16,8 @@ object AppMetadata {
     const val DEVELOPER_GITHUB_LOGIN: String = "121kirillmorti"
     const val DEVELOPER_GITHUB_URL: String = "https://github.com/121kirillmorti"
     const val REPOSITORY_URL: String = "https://github.com/121kirillmorti/clasp"
-    const val VERSION_NAME: String = "0.1.0-alpha"
-    const val VERSION_CODE: Int = 1
+    const val VERSION_NAME: String = "0.2.0-alpha"
+    const val VERSION_CODE: Int = 2
 
     /** Важно: проект НЕ является официальным приложением BilimClass / Bilim Group Ltd. */
     const val IS_OFFICIAL: Boolean = false
