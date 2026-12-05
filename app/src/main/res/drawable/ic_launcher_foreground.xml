@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Кирилл (121kirillmorti) — https://github.com/121kirillmorti -->
+<!-- Clasp: два сцепленных незамкнутых кольца (застёжка) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Внешнее кольцо, разрыв справа -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,28 C42,22 28,24 22,28 L22,74 C30,70 42,68 54,74 C66,68 78,70 86,74 L86,28 C80,24 66,22 54,28 Z M57,30 L57,70 L54,71 L51,70 L51,30 Z"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2" />
+        android:pathData="M72.77,69.75 A24.5,24.5 0 1 1 72.77,38.25"
+        android:strokeColor="#F2B8D6"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+
+    <!-- Внутреннее кольцо, разрыв слева -->
+    <path
+        android:pathData="M43.28,45.00 A14,14 0 1 1 43.28,63.00"
+        android:strokeColor="#F7D9EA"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round" />
 </vector>

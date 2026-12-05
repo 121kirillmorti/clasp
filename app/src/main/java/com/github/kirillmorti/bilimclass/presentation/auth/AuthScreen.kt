@@ -63,6 +63,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -145,43 +146,45 @@ class AuthViewModel(
 }
 
 @Composable
-fun ClaspLogoTile(modifier: Modifier = Modifier) {
+fun ClaspLogoTile(modifier: Modifier = Modifier, tileSize: Dp = 72.dp) {
     Box(
         modifier = modifier
-            .size(72.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .size(tileSize)
+            .clip(RoundedCornerShape(tileSize * 0.28f))
             .background(
                 Brush.linearGradient(
-                    colors = listOf(Color(0xFF6B4C73), ClaspColors.LogoTile),
+                    colors = listOf(Color(0xFF3A2937), Color(0xFF1C1B1F)),
                 ),
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(44.dp)) {
-            val stroke = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
-            val inset = 4.dp.toPx()
-            val ringSize = Size(size.width - inset * 2, size.height - inset * 2)
+        Canvas(modifier = Modifier.fillMaxSize(0.62f)) {
+            val side = size.width
+            val strokeWidth = side * 0.115f
+            val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            val inset = strokeWidth * 0.8f
+            val ringSize = Size(side - inset * 2, side - inset * 2)
             // Внешнее незамкнутое кольцо «C»
             drawArc(
-                color = ClaspColors.LogoRingAccent,
-                startAngle = 36f,
-                sweepAngle = 288f,
+                color = Color(0xFFF2B8D6),
+                startAngle = 40f,
+                sweepAngle = 280f,
                 useCenter = false,
                 topLeft = Offset(inset, inset),
                 size = ringSize,
                 style = stroke,
             )
             // Внутреннее сцепленное кольцо
-            val innerInset = 11.dp.toPx()
-            val innerSize = Size(size.width - innerInset * 2, size.height - innerInset * 2)
+            val innerInset = side * 0.25f
+            val innerSize = Size(side - innerInset * 2, side - innerInset * 2)
             drawArc(
                 color = Color(0xFFF7D9EA),
-                startAngle = 216f,
-                sweepAngle = 288f,
+                startAngle = 220f,
+                sweepAngle = 280f,
                 useCenter = false,
                 topLeft = Offset(innerInset, innerInset),
                 size = innerSize,
-                style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round),
+                style = Stroke(width = side * 0.09f, cap = StrokeCap.Round),
             )
         }
     }
