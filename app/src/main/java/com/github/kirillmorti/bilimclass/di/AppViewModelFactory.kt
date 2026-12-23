@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * ViewModelProvider.Factory wired to AppContainer. Official APK is not modified or decompiled.
+ * ViewModelProvider.Factory wired to AppContainer. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.di
 

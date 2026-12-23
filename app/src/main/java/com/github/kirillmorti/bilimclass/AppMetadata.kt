@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Official APK is not modified or decompiled. Clean-room client for the public web API.
+ * Contains no code from the official app. Clean-room client for the public web API.
  */
 package com.github.kirillmorti.bilimclass
 
@@ -16,14 +16,14 @@ object AppMetadata {
     const val DEVELOPER_GITHUB_LOGIN: String = "121kirillmorti"
     const val DEVELOPER_GITHUB_URL: String = "https://github.com/121kirillmorti"
     const val REPOSITORY_URL: String = "https://github.com/121kirillmorti/clasp"
-    const val VERSION_NAME: String = "0.2.0-alpha"
-    const val VERSION_CODE: Int = 2
+    const val VERSION_NAME: String = "0.3.0-alpha"
+    const val VERSION_CODE: Int = 3
 
     /** Важно: проект НЕ является официальным приложением BilimClass / Bilim Group Ltd. */
     const val IS_OFFICIAL: Boolean = false
     const val DISCLAIMER: String =
         "Неофициальный клиент. Не связан с Bilim Group Ltd / BilimLand. " +
-            "Официальный APK не модифицируется и не декомпилируется."
+            "Код официального приложения не используется."
 
     const val DEVELOPER_CREDIT_LINE: String =
         "Разработчик: $DEVELOPER_NAME ($DEVELOPER_GITHUB_LOGIN) — $DEVELOPER_GITHUB_URL"

@@ -1,13 +1,30 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Schedule screen matching Clasp Figma specification. Official APK untouched.
+ * Schedule screen matching Clasp Figma specification. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.schedule
 
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.drop
+import java.time.temporal.ChronoUnit
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import java.time.DayOfWeek
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -80,7 +97,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 data class ScheduleUiState(
-    /** Всегда 7 последовательных дней от «сегодня», даже если в БД нет занятий. */
+    /** Понедельник–воскресенье недели [selectedDate], даже если в БД нет занятий. */
     val displayDays: List<ScheduleDay> = emptyList(),
     val homeworkDone: Map<String, Boolean> = emptyMap(),
     val marksByLesson: Map<String, Int> = emptyMap(),
@@ -145,11 +162,13 @@ class ScheduleViewModel(
     private fun buildState(now: LocalDateTime, current: ScheduleUiState): ScheduleUiState {
         val today = now.toLocalDate()
         val lessonsByDate = sourceDays.groupBy { it.date }.mapValues { (_, list) -> list.flatMap { it.lessons } }
+        // Если был открыт «сегодня», после полуночи переходим на новый день.
+        val selected = if (current.selectedDate == current.today) today else current.selectedDate
+        val monday = selected.with(DayOfWeek.MONDAY)
         val displayDays = (0 until DISPLAY_DAY_COUNT).map { offset ->
-            val date = today.plusDays(offset.toLong())
+            val date = monday.plusDays(offset.toLong())
             ScheduleDay(date = date, lessons = lessonsByDate[date].orEmpty())
         }
-        val selected = displayDays.firstOrNull { it.date == current.selectedDate }?.date ?: today
         return ScheduleUiState(
             displayDays = displayDays,
             homeworkDone = sourceHomework,
@@ -169,7 +188,7 @@ class ScheduleViewModel(
     fun onEvent(event: ScheduleEvent) {
         when (event) {
             ScheduleEvent.Refresh -> refresh()
-            is ScheduleEvent.DateSelected -> _ui.update { it.copy(selectedDate = event.date) }
+            is ScheduleEvent.DateSelected -> _ui.update { buildState(it.now, it.copy(selectedDate = event.date)) }
             is ScheduleEvent.HomeworkToggled -> viewModelScope.launch {
                 setHomeworkDone(event.uuid, event.done)
             }
@@ -187,7 +206,7 @@ class ScheduleViewModel(
 }
 
 sealed interface ScheduleListItem {
-    data class Break(val minutes: Int) : ScheduleListItem
+    data class Break(val minutes: Int, val before: Int) : ScheduleListItem
     data class LessonItem(val number: Int, val lesson: Lesson, val next: Lesson?) : ScheduleListItem
 }
 
@@ -216,9 +235,29 @@ private fun BreakRow(minutes: Int) {
 }
 
 @Composable
-fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modifier) {
+fun ScheduleScreen(
+    factory: ViewModelProvider.Factory,
+    onOpenTimetable: () -> Unit,
+    onOpenBells: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val vm: ScheduleViewModel = viewModel(factory = factory)
     val state by vm.ui.collectAsState()
+
+    var opened by remember { mutableStateOf<Lesson?>(null) }
+    var editing by remember { mutableStateOf<LessonDraft?>(null) }
+    opened?.let { lesson ->
+        LessonSheet(
+            lesson = lesson,
+            grade = state.marksByLesson[lesson.scheduleUuid]?.takeIf { it > 0 },
+            onEdit = { draft ->
+                opened = null
+                editing = draft
+            },
+            onDismiss = { opened = null },
+        )
+    }
+    editing?.let { LessonEditor(it, onDismiss = { editing = null }) }
 
     LazyColumn(
         modifier = modifier
@@ -246,21 +285,20 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
         }
 
         item {
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                state.displayDays.forEach { day ->
-                    val date = day.date ?: return@forEach
-                    DayChip(
-                        date = date,
-                        isToday = date == state.today,
-                        selected = date == state.selectedDate,
-                        onClick = { vm.onEvent(ScheduleEvent.DateSelected(date)) },
-                    )
-                }
-            }
+            WeekSwitcher(
+                monday = state.selectedDate.with(DayOfWeek.MONDAY),
+                onShift = { vm.onEvent(ScheduleEvent.DateSelected(state.selectedDate.plusWeeks(it))) },
+                onToday = { vm.onEvent(ScheduleEvent.DateSelected(state.today)) },
+                showToday = state.selectedDate != state.today,
+            )
+        }
+
+        item {
+            WeekPager(
+                selected = state.selectedDate,
+                today = state.today,
+                onSelect = { vm.onEvent(ScheduleEvent.DateSelected(it)) },
+            )
         }
 
         val selectedDay = state.displayDays.firstOrNull { it.date == state.selectedDate }
@@ -275,7 +313,9 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
         } else {
             val lessons = selectedDay.lessons.sortedBy { it.timeStart ?: LocalTime.MAX }
 
-            item { NextBellBanner(lessons = lessons, now = state.now) }
+            if (state.selectedDate == state.today && lessons.isNotEmpty()) {
+                item { NextBellBanner(lessons = lessons, now = state.now) }
+            }
 
             if (lessons.isEmpty()) {
                 item {
@@ -286,7 +326,7 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     ) {
                         Text(
-                            text = stringResource(R.string.schedule_weekend),
+                            text = stringResource(R.string.schedule_empty_day),
                             style = MaterialTheme.typography.bodyMedium,
                             color = ClaspColors.TextMuted,
                             modifier = Modifier.padding(16.dp),
@@ -304,7 +344,7 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
                         if (prevEnd != null && currStart != null && prev.date == lesson.date) {
                             val gap = Duration.between(prevEnd, currStart).toMinutes()
                             if (gap >= 20) {
-                                add(ScheduleListItem.Break(gap.toInt()))
+                                add(ScheduleListItem.Break(gap.toInt(), before = index))
                             }
                         }
                     }
@@ -313,7 +353,7 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
             }
             items(scheduleItems, key = { item ->
                 when (item) {
-                    is ScheduleListItem.Break -> "break-${item.minutes}"
+                    is ScheduleListItem.Break -> "break-${item.before}"
                     is ScheduleListItem.LessonItem -> item.lesson.scheduleUuid
                 }
             }) { item ->
@@ -326,6 +366,7 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
                         now = state.now,
                         grade = state.marksByLesson[item.lesson.scheduleUuid]?.takeIf { it > 0 },
                         done = state.homeworkDone[item.lesson.scheduleUuid] == true,
+                        onClick = { opened = item.lesson },
                         onHomeworkChange = {
                             vm.onEvent(ScheduleEvent.HomeworkToggled(item.lesson.scheduleUuid, it))
                         },
@@ -333,25 +374,91 @@ fun ScheduleScreen(factory: ViewModelProvider.Factory, modifier: Modifier = Modi
                 }
             }
         }
+
+        item(key = "own-lessons") {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Button(onClick = { editing = LessonDraft(date = state.selectedDate) }) {
+                    Text(stringResource(R.string.lesson_add))
+                }
+                Row {
+                    TextButton(onClick = onOpenTimetable) { Text(stringResource(R.string.timetable_title)) }
+                    TextButton(onClick = onOpenBells) { Text(stringResource(R.string.bells_title)) }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun DayChip(date: LocalDate, isToday: Boolean, selected: Boolean, onClick: () -> Unit) {
+private fun WeekSwitcher(monday: LocalDate, onShift: (Long) -> Unit, onToday: () -> Unit, showToday: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onShift(-1) }) {
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.week_prev))
+        }
+        Text(
+            "${formatDate(monday)} — ${formatDate(monday.plusDays(6))}",
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        IconButton(onClick = { onShift(1) }) {
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.week_next))
+        }
+        Spacer(Modifier.weight(1f))
+        if (showToday) TextButton(onClick = onToday) { Text(stringResource(R.string.home_today)) }
+    }
+}
+
+private const val WEEK_PAGES = 2_000
+
+/** Недели листаются свайпом; день недели при перелистывании сохраняется. */
+@Composable
+private fun WeekPager(selected: LocalDate, today: LocalDate, onSelect: (LocalDate) -> Unit) {
+    val anchor = remember { today.with(DayOfWeek.MONDAY).minusWeeks(WEEK_PAGES / 2L) }
+    fun pageOf(date: LocalDate) = ChronoUnit.WEEKS.between(anchor, date.with(DayOfWeek.MONDAY)).toInt()
+    val pager = rememberPagerState(pageOf(selected)) { WEEK_PAGES }
+    val currentSelected by rememberUpdatedState(selected)
+    val currentOnSelect by rememberUpdatedState(onSelect)
+
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.drop(1).collect { page ->
+            val shift = page - pageOf(currentSelected)
+            if (shift != 0) currentOnSelect(currentSelected.plusWeeks(shift.toLong()))
+        }
+    }
+    LaunchedEffect(pageOf(selected)) {
+        if (pager.currentPage != pageOf(selected)) pager.animateScrollToPage(pageOf(selected))
+    }
+    HorizontalPager(state = pager, pageSpacing = 12.dp) { page ->
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (offset in 0L..6L) {
+                val date = anchor.plusWeeks(page.toLong()).plusDays(offset)
+                DayChip(
+                    date = date,
+                    isToday = date == today,
+                    selected = date == selected,
+                    onClick = { onSelect(date) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayChip(date: LocalDate, isToday: Boolean, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
     val locale = Locale.getDefault()
     val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).replaceFirstChar { it.uppercase(locale) }
     Column(
-        modifier = Modifier
-            .width(81.dp)
-            .height(80.dp)
+        modifier = modifier
+            .height(76.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
             .clickable {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
             }
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -363,19 +470,25 @@ private fun DayChip(date: LocalDate, isToday: Boolean, selected: Boolean, onClic
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = formatDate(date),
-            style = MaterialTheme.typography.titleSmall,
+            text = date.dayOfMonth.toString(),
+            style = MaterialTheme.typography.titleMedium,
             color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
-        if (isToday) {
-            Text(
-                text = stringResource(R.string.home_today),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (selected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f) else MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-            )
-        }
+        // Точка вместо слова «Сегодня»: семь дней помещаются без прокрутки.
+        Box(
+            Modifier
+                .padding(top = 4.dp)
+                .size(5.dp)
+                .clip(RoundedCornerShape(50))
+                .background(
+                    when {
+                        !isToday -> Color.Transparent
+                        selected -> MaterialTheme.colorScheme.onPrimary
+                        else -> MaterialTheme.colorScheme.primary
+                    },
+                ),
+        )
     }
 }
 
@@ -435,6 +548,7 @@ private fun LessonCard(
     now: LocalDateTime,
     grade: Int? = null,
     done: Boolean,
+    onClick: () -> Unit,
     onHomeworkChange: (Boolean) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -459,6 +573,7 @@ private fun LessonCard(
     ).joinToString(" · ")
 
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(

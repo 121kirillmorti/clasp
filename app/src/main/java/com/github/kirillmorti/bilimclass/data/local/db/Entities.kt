@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Room entities: offline cache + local homework state. Official APK is not modified or decompiled.
+ * Room entities: offline cache + local homework state. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.local.db
 
@@ -71,4 +71,24 @@ data class BookEntity(
     val importedAt: Long = 0L,
     val lastPage: Int = 1,
     val progress: Float = 0f,
+    val coverUrl: String? = null,
+    /** Адрес PDF, с которого книга скачана: по нему каталог видит, что она уже на полке. */
+    val sourceUrl: String? = null,
+)
+
+/**
+ * Урок, который пользователь добавил сам. Без [date] повторяется каждую неделю
+ * в [dayOfWeek] (1 = понедельник), с датой — разовый.
+ */
+@Entity(tableName = "custom_lessons")
+data class CustomLessonEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val dayOfWeek: Int,
+    val timeStart: String,
+    val timeEnd: String,
+    val date: String? = null,
+    val cabinet: String? = null,
+    val teacher: String? = null,
+    val note: String? = null,
 )

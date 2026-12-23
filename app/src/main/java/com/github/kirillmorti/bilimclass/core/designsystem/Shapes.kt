@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * MaterialShapes via androidx.graphics:graphics-shapes. Official APK is not modified or decompiled.
+ * MaterialShapes via androidx.graphics:graphics-shapes. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.core.designsystem
 
@@ -44,6 +44,16 @@ object ExpressiveShapes {
     val Puffy: RoundedPolygon = RoundedPolygon(4, rounding = CornerRounding(0.65f, 0.35f))
     val Burst: RoundedPolygon = starPolygon(6, 0.55f, CornerRounding(0.12f, 0.1f))
     val SoftBurst: RoundedPolygon = starPolygon(8, 0.76f, CornerRounding(0.38f, 0.3f))
+
+    /** Фигуры вкладок: соседние заметно отличаются, чтобы превращение было видно. */
+    val Tabs: List<RoundedPolygon> = listOf(
+        starPolygon(9, 0.86f, CornerRounding(0.4f, 0.5f)),
+        starPolygon(4, 0.68f, CornerRounding(0.45f, 0.5f)),
+        starPolygon(8, 0.80f, CornerRounding(0.12f)),
+        starPolygon(6, 0.76f, CornerRounding(0.5f, 0.5f)),
+        starPolygon(12, 0.86f, CornerRounding(0.2f, 0.3f)),
+        starPolygon(7, 0.80f, CornerRounding(0.45f, 0.5f)),
+    )
 
     fun forScore(percent: Double?): RoundedPolygon = when {
         percent == null -> Squircle

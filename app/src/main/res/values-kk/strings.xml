@@ -292,5 +292,131 @@
     <string name="about_developer_title">Әзірлеуші туралы</string>
     <string name="about_developer_hint">Бейресми клиент нөлден жасалған.</string>
     <string name="about_disclaimer_title">Ескерту</string>
-    <string name="about_disclaimer">Бейресми клиент. Bilim Group Ltd / BilimLand компаниясына қатысы жоқ. Ресми APK өзгертілмейді және декомпиляцияланбайды.</string>
+    <string name="about_disclaimer">Бейресми клиент. Bilim Group Ltd / BilimLand компаниясына қатысы жоқ. Ресми қолданбаның коды пайдаланылмайды.</string>
+
+    <!-- загрузка разделов с сервера -->
+    <string name="remote_error">Жүктеу мүмкін болмады</string>
+    <string name="remote_retry">Қайталау</string>
+    <string name="remote_open_site">Сайтты ашу</string>
+    <string name="remote_blocked">BilimClass сервері қолданбаның сұрауын қабылдамады. Бұл бөлімді ресми сайттан ашуға болады.</string>
+
+    <!-- кабинет ученика -->
+    <string name="office_section">BilimClass</string>
+    <string name="office_grades">Табель</string>
+    <string name="office_grades_hint">Тоқсандық, жылдық бағалар және сабақ босату</string>
+    <string name="office_homework">Барлық үй тапсырмалары</string>
+    <string name="office_homework_hint">Ай бойынша, мұғалімнің файлдарымен</string>
+    <string name="office_chats">Чаттар</string>
+    <string name="office_chats_hint">Мұғалімдермен хат алмасу</string>
+    <string name="office_school">Сынып және отбасы</string>
+    <string name="office_school_hint">Топтар, ата-аналар, балалар</string>
+    <string name="office_sessions">Аккаунтқа кірулер</string>
+    <string name="office_sessions_hint">Құрылғылар және кіру тарихы</string>
+    <string name="office_news">Жаңалықтар</string>
+    <string name="office_news_hint">BilimClass жарияланымдары</string>
+    <string name="office_site">Ресми сайт</string>
+    <string name="office_site_hint">Қалғаны: чатта жауап беру, тапсырма жіберу</string>
+    <string name="grades_quarter">%1$d тоқсан</string>
+    <string name="grades_year">Жыл</string>
+    <string name="grades_empty">Әзірге баға жоқ</string>
+    <string name="grades_lessons">Сабақ: %1$d · БЖБ және ТЖБ: %2$d</string>
+    <string name="grades_exam">Емтихан</string>
+    <string name="grades_final">Қорытынды</string>
+    <string name="grades_missed">Босатқан: %1$d · ауырып: %2$d · себепсіз: %3$d</string>
+    <string name="homework_empty">Үй тапсырмасы жоқ</string>
+    <string name="homework_files">Файлдарды көрсету</string>
+    <string name="homework_files_empty">Файл жоқ</string>
+    <string name="homework_no_text">Сипаттамасыз</string>
+    <string name="chats_contacts">Кімге жазуға болады</string>
+    <string name="chats_empty">Әзірге чат жоқ</string>
+    <string name="chats_reply">Сайтта жауап беру</string>
+    <string name="school_groups">Сыныптар мен топтар</string>
+    <string name="school_parents">Ата-аналар</string>
+    <string name="school_children">Балалар</string>
+    <string name="school_empty">Сервер дерек қайтармады</string>
+    <string name="sessions_current">Осы құрылғы</string>
+    <string name="sessions_active">Белсенді</string>
+    <string name="sessions_ended">Аяқталған</string>
+    <string name="sessions_password">BilimClass құпиясөзді ауыстыруды сұрайды. Мұны ресми сайтта жасауға болады.</string>
+    <string name="news_empty">Жаңалық жоқ</string>
+    <string name="site_refresh">Бетті жаңарту</string>
+
+    <!-- каталог okulyk.kz -->
+    <string name="okulyk_title">okulyk.kz оқулықтары</string>
+    <string name="okulyk_hint">Сыныпты таңдаңыз — кітап бірден сөреге жүктеледі</string>
+    <string name="okulyk_grade">%1$d сынып</string>
+    <string name="okulyk_search">Атауы немесе авторы</string>
+    <string name="okulyk_all_languages">Барлық тілдер</string>
+    <string name="okulyk_download">Жүктеу</string>
+    <string name="okulyk_open">Оқу</string>
+    <string name="okulyk_cancel">Жүктеуді тоқтату</string>
+    <string name="okulyk_nothing">Ештеңе табылмады</string>
+    <string name="okulyk_browser">Сайтты браузерде ашу</string>
+    <string name="okulyk_err_no_pdf">okulyk.kz-те бұл кітаптың PDF-і жоқ, оны тек баспа таратады</string>
+    <string name="okulyk_err_not_pdf">Сайт PDF емес файл жіберді. Кейінірек көріңіз</string>
+    <string name="okulyk_err_network">Жүктеу үзілді. «Жүктеу» түймесін басыңыз, ол жалғасады</string>
+    <string name="okulyk_err_storage">Құрылғыда орын жетпейді</string>
+    <string name="okulyk_browser_saved">Кітап сөреге жүктелуде</string>
+
+    <!-- сессия и новый дизайн -->
+    <string name="session_expired_title">Сессия аяқталды</string>
+    <string name="session_expired_text">BilimClass сеансты аяқтады, сондықтан деректер жаңармайды. Сақталғаны орнында қалады.</string>
+    <string name="session_relogin">Қайта кіру</string>
+    <string name="settings_accent">Қолданба түсі</string>
+    <string name="accent_blossom">Сакура</string>
+    <string name="accent_ocean">Мұхит</string>
+    <string name="accent_forest">Орман</string>
+    <string name="accent_sunset">Күн батуы</string>
+    <string name="accent_grape">Жүзім</string>
+    <string name="accent_dynamic">Тұсқағаз түсі</string>
+    <string name="home_next_lesson">Келесі: %1$s, %2$s</string>
+    <string name="home_now_lesson">Қазір: %1$s</string>
+    <string name="home_day_done">Бүгінге сабақ қалмады</string>
+
+    <!-- своё расписание -->
+    <string name="timetable_title">Менің кестем</string>
+    <string name="timetable_hint">Өзіңіз қосқан сабақтар. Олар тек осы құрылғыда сақталады.</string>
+    <string name="timetable_mode">Қашан көрсету</string>
+    <string name="timetable_mode_empty">Бос болса</string>
+    <string name="timetable_mode_always">Әрқашан</string>
+    <string name="timetable_mode_off">Көрсетпеу</string>
+    <string name="timetable_mode_note">Режим апта сайынғы сабақтарға қатысты. Бір реттік сабақтар әрқашан көрінеді.</string>
+    <string name="timetable_copy">Осы аптаны көшіру</string>
+    <string name="timetable_copy_ask">«Менің кестемдегі» апта сайынғы сабақтар осы аптаның сабақтарымен ауыстырылады.</string>
+    <string name="timetable_copied">Көшірілген сабақ: %1$d</string>
+    <string name="timetable_copy_none">Бұл аптада уақыты көрсетілген сабақ жоқ</string>
+    <string name="timetable_empty">Әзірге өз сабақтарыңыз жоқ</string>
+    <string name="timetable_once">Бір реттік</string>
+    <string name="lesson_add">Сабақ қосу</string>
+    <string name="lesson_edit">Сабақты өзгерту</string>
+    <string name="lesson_delete">Жою</string>
+    <string name="lesson_name">Пән</string>
+    <string name="lesson_start">Басталуы</string>
+    <string name="lesson_end">Аяқталуы</string>
+    <string name="lesson_cabinet">Кабинет</string>
+    <string name="lesson_teacher">Мұғалім</string>
+    <string name="lesson_note">Үй тапсырмасы не ескертпе</string>
+    <string name="lesson_weekly">Апта сайын</string>
+    <string name="lesson_once">Тек %1$s</string>
+    <string name="lesson_bad_time">Аяқталуы басталуынан кейін болуы керек</string>
+    <string name="lesson_mine">Менің сабағым</string>
+    <string name="lesson_theme">Тақырып</string>
+    <string name="lesson_homework">Үй тапсырмасы</string>
+    <string name="lesson_your_grade">Сіздің бағаңыз</string>
+    <string name="week_prev">Алдыңғы апта</string>
+    <string name="week_next">Келесі апта</string>
+    <string name="schedule_empty_day">Сабақ жоқ немесе сервер жібермеді</string>
+
+    <!-- рейтинг урока -->
+    <string name="rating_official">Сынып бағалары BilimClass-та</string>
+    <string name="rating_official_hint">Қанша оқушы қандай баға алғанын тек ресми қолданба көрсетеді: сервер бұл деректерді басқа бағдарламаларға бермейді.</string>
+
+    <!-- время уроков по номерам -->
+    <string name="bells_title">Сабақ уақыты</string>
+    <string name="bells_hint">Сабақтың күндегі нөмірі бойынша басталу уақытын қойыңыз, мысалы 1 — 14:00. Ол BilimClass жіберген уақытты ауыстырады. Қойылмаса, сервердің уақыты қалады.</string>
+    <string name="bells_number">%1$d-сабақ</string>
+    <string name="bells_reset">Қалпына келтіру</string>
+    <string name="bells_add">Сабақ қосу</string>
+    <string name="bells_remove">%1$d-сабақ уақытын алып тастау</string>
+    <string name="bells_length">Сабақ ұзақтығы: %1$d мин</string>
 </resources>

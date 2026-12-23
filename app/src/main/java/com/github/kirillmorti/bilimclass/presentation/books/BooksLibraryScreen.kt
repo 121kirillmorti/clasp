@@ -2,14 +2,12 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Библиотека импортированных пользователем PDF-книг (только локальные файлы).
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.books
 
 import android.content.Context
-import android.graphics.pdf.PdfRenderer
 import android.net.Uri
-import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,6 +50,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.kirillmorti.bilimclass.R
+import com.github.kirillmorti.bilimclass.data.books.isPdfFile
+import com.github.kirillmorti.bilimclass.data.books.readPageCount
 import com.github.kirillmorti.bilimclass.data.local.db.AppDatabase
 import com.github.kirillmorti.bilimclass.data.local.db.BookDao
 import com.github.kirillmorti.bilimclass.data.local.db.BookEntity
@@ -75,27 +75,6 @@ data class BooksLibraryUiState(
     val importing: Boolean = false,
     val message: String? = null,
 )
-
-/** Читает число страниц импортированного PDF; все дескрипторы закрываются. */
-private fun readPageCount(file: File): Int {
-    val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-    var renderer: PdfRenderer? = null
-    return try {
-        renderer = PdfRenderer(descriptor)
-        renderer.pageCount.coerceAtLeast(1)
-    } finally {
-        runCatching { renderer?.close() }
-        runCatching { descriptor.close() }
-    }
-}
-
-/** Проверяет сигнатуру PDF: без неё PdfRenderer упадёт с «Unable to load the document!». */
-private fun isPdfFile(file: File): Boolean {
-    if (file.length() < 5) return false
-    val magic = ByteArray(5)
-    file.inputStream().use { it.read(magic) }
-    return magic.contentEquals("%PDF-".toByteArray())
-}
 
 private fun displayName(context: Context, uri: Uri): String {
     var name: String? = null

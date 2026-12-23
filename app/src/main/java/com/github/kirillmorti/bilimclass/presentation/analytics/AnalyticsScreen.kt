@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Analytics screen matching Clasp Figma specification. Official APK untouched.
+ * Analytics screen matching Clasp Figma specification. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.analytics
 

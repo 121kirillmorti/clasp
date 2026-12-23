@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Encrypted session storage. Official APK is not modified or decompiled.
+ * Encrypted session storage. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.local.secure
 
@@ -44,7 +44,15 @@ class SessionManager(context: Context) {
         }
     }
 
+    private val _expired = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val expired: kotlinx.coroutines.flow.StateFlow<Boolean> get() = _expired
+
+    fun markExpired() {
+        _expired.value = true
+    }
+
     fun saveTokens(access: String?, refresh: String?, expiresAt: Long? = null) {
+        _expired.value = false
         access?.takeIf { it.isNotBlank() }?.let { write(KEY_ACCESS, it) }
         refresh?.takeIf { it.isNotBlank() }?.let { write(KEY_REFRESH, it) }
         expiresAt?.let { write(KEY_EXPIRES, it.toString()) }
@@ -123,6 +131,7 @@ class SessionManager(context: Context) {
         studentSchoolUuid: String?,
         studentGroupUuid: String?,
         chatToken: String?,
+        studentGroupUuids: List<String> = emptyList(),
     ) {
         write(KEY_ROLE, role)
         write(KEY_SCHOOL_ID, schoolId)
@@ -133,6 +142,7 @@ class SessionManager(context: Context) {
         write(KEY_STUDENT_SCHOOL_UUID, studentSchoolUuid)
         write(KEY_STUDENT_GROUP_UUID, studentGroupUuid)
         write(KEY_CHAT_TOKEN, chatToken)
+        if (studentGroupUuids.isNotEmpty()) write(KEY_STUDENT_GROUP_UUIDS, studentGroupUuids.joinToString(","))
     }
 
     fun accessToken(): String? = read(KEY_ACCESS)
@@ -151,11 +161,20 @@ class SessionManager(context: Context) {
     fun role(): String? = read(KEY_ROLE)
     fun schoolId(): String? = read(KEY_SCHOOL_ID)
     fun groupId(): String? = read(KEY_GROUP_ID)
-    fun eduYear(): String? = read(KEY_EDU_YEAR)
+
+    /**
+     * Сервер принимает учебный год одним числом: 2026 = 2026/2027.
+     * Старые версии сохраняли «2026/2027», поэтому нормализуем и уже записанные значения.
+     */
+    fun eduYear(): String? = normalizeEduYear(read(KEY_EDU_YEAR))
     fun userId(): String? = read(KEY_USER_ID)
     fun studentUserId(): String? = read(KEY_STUDENT_ID)
     fun studentSchoolUuid(): String? = read(KEY_STUDENT_SCHOOL_UUID)
     fun studentGroupUuid(): String? = read(KEY_STUDENT_GROUP_UUID)
+    fun studentGroupUuids(): List<String> =
+        (listOfNotNull(studentGroupUuid()) + read(KEY_STUDENT_GROUP_UUIDS).orEmpty().split(','))
+            .filter { it.isNotBlank() }
+            .distinct()
     fun chatToken(): String? = read(KEY_CHAT_TOKEN)
     fun isParent(): Boolean = role()?.equals("parent", ignoreCase = true) == true
 
@@ -164,6 +183,7 @@ class SessionManager(context: Context) {
 
     fun sessionInfo(): SessionInfo = SessionInfo(
         loggedIn = isLoggedIn(),
+        expired = expired.value,
         login = login(),
         displayName = displayName(),
         schoolName = schoolName(),
@@ -194,6 +214,15 @@ class SessionManager(context: Context) {
         const val KEY_STUDENT_ID = "student_user_id"
         const val KEY_STUDENT_SCHOOL_UUID = "student_school_uuid"
         const val KEY_STUDENT_GROUP_UUID = "student_group_uuid"
+        const val KEY_STUDENT_GROUP_UUIDS = "student_group_uuids"
         const val KEY_CHAT_TOKEN = "chat_token"
     }
 }
+
+/** «2026/2027», «2026-2027», «2026» → «2026»; мусор → null. */
+internal fun normalizeEduYear(raw: String?): String? =
+    raw?.let { Regex("20\\d{2}").find(it)?.value }
+
+/** Учебный год, к которому относится дата: с августа начинается новый. */
+internal fun eduYearOf(date: java.time.LocalDate): String =
+    (if (date.monthValue >= 8) date.year else date.year - 1).toString()

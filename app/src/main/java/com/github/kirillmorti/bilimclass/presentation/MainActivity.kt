@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Single Activity hosting Compose. Official APK is not modified or decompiled.
+ * Single Activity hosting Compose. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation
 

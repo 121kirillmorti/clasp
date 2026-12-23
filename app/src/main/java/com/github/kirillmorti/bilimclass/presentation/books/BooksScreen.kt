@@ -2,7 +2,7 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Встроенный браузер для скачивания книг/учебников.
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.books
 
@@ -49,7 +49,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.Toast
 import com.github.kirillmorti.bilimclass.R
+import com.github.kirillmorti.bilimclass.presentation.common.rememberContainer
 
 private const val START_URL = "https://okulyk.kz"
 private const val DEFAULT_DOWNLOAD_NAME = "download"
@@ -84,6 +86,7 @@ private fun loadErrorMessage(context: Context, detail: CharSequence?): String {
 @Composable
 fun BooksScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val container = rememberContainer()
     val webViewBackground = MaterialTheme.colorScheme.background
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
@@ -290,6 +293,12 @@ fun BooksScreen(modifier: Modifier = Modifier) {
                         setDownloadListener { downloadUrl, userAgent, contentDisposition, mimetype, _ ->
                             val downloadUri = Uri.parse(downloadUrl)
                             val fileName = downloadFileName(contentDisposition, downloadUri)
+                            val isPdf = mimetype == "application/pdf" || fileName.endsWith(".pdf", ignoreCase = true)
+                            if (isPdf && downloadUri.scheme == "https") {
+                                container.books.downloadPdf(downloadUrl, fileName.removeSuffix(".pdf"))
+                                Toast.makeText(context, R.string.okulyk_browser_saved, Toast.LENGTH_SHORT).show()
+                                return@setDownloadListener
+                            }
                             val request = DownloadManager.Request(downloadUri).apply {
                                 if (!mimetype.isNullOrBlank()) setMimeType(mimetype)
                                 addRequestHeader("User-Agent", userAgent)

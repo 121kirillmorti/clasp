@@ -2,7 +2,7 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Endpoints recovered from the public SPA bundles of bilimclass.kz (no account access).
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.remote
 
@@ -24,7 +24,7 @@ object ApiConfig {
     object Endpoints {
         // Авторизация
         const val LOGIN: String = "/api/v2/os/login"                     // POST {"login","password"}
-        const val REFRESH: String = "/api/v2/os/guest/refresh_token"     // POST {"refreshToken"}
+        const val REFRESH: String = "/api/v2/os/refresh_token"           // POST {"refreshToken"}, со старым Bearer
         const val LOGOUT: String = "/api/logout"
         const val PROFILE: String = "/api/v2/os/user-info"
 
@@ -36,7 +36,16 @@ object ApiConfig {
         const val DIARY: String = "/api/v4/os/clientoffice/diary"
         const val DIARY_PARENT: String = "/api/v4/os/clientoffice/parent/diary"
         const val MARKS: String = "/diary"                               // на MARKS_BASE_URL
-        const val HOMEWORK: String = "/api/v4/os/clientoffice/homeworks/monthly/list"
+        const val MARKS_QUARTER: String = "/diary/quarter"               // на MARKS_BASE_URL, диапазон дат
+
+        // Кабинет ученика: ведомости, домашка, чаты, класс (родитель: /clientoffice/parent/…)
+        const val OFFICE: String = "/api/v4/os/clientoffice"
+        const val OFFICE_PARENT: String = "/api/v4/os/clientoffice/parent"
+        const val CHILDREN: String = "/api/v4/os/system/related-children"
+        const val NEED_PASS_CHANGE: String = "/api/v2/os/profile/need-pass-change"
+        const val ACTIVE_SESSIONS: String = "/api/v2/os/active-sessions"
+        const val ENDED_SESSIONS: String = "/api/v2/os/ended-sessions"
+        const val NEWS: String = "/api/v2/os/guest/article"
     }
 
     /** Заголовки, которые SPA ставит для всех запросов (axios interceptor). */

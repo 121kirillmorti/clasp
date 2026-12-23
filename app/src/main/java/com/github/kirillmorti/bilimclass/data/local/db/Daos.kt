@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Room DAOs. Official APK is not modified or decompiled.
+ * Room DAOs. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.local.db
 
@@ -31,6 +31,9 @@ interface LessonDao {
     @Query("DELETE FROM lessons WHERE date < :from")
     suspend fun deleteOlderThan(from: String)
 
+    @Query("DELETE FROM lessons WHERE date BETWEEN :from AND :to")
+    suspend fun deleteRange(from: String, to: String)
+
     @Query("DELETE FROM lessons")
     suspend fun clear()
 }
@@ -45,9 +48,6 @@ interface MarkDao {
 
     @Query("SELECT * FROM marks WHERE scheduleUuid = :uuid")
     fun observeByUuid(uuid: String): Flow<MarkEntity?>
-
-    @Query("DELETE FROM marks WHERE scheduleUuid NOT IN (:keep)")
-    suspend fun deleteExcept(keep: List<String>)
 
     @Query("DELETE FROM marks")
     suspend fun clear()
@@ -73,6 +73,24 @@ interface HomeworkDao {
     suspend fun insert(entity: HomeworkEntity)
 
     @Query("DELETE FROM homework_state")
+    suspend fun clear()
+}
+
+@Dao
+interface CustomLessonDao {
+    @Query("SELECT * FROM custom_lessons ORDER BY dayOfWeek ASC, timeStart ASC")
+    fun observeAll(): Flow<List<CustomLessonEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(items: List<CustomLessonEntity>)
+
+    @Query("DELETE FROM custom_lessons WHERE id = :id")
+    suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM custom_lessons WHERE date IS NULL")
+    suspend fun deleteWeekly()
+
+    @Query("DELETE FROM custom_lessons")
     suspend fun clear()
 }
 

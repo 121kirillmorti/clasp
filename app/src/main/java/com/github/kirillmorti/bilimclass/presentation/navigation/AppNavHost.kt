@@ -1,43 +1,36 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Navigation graph with animated tab switching. Official APK untouched.
+ * Navigation graph with animated tab switching. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.runtime.SideEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.NavBackStackEntry
+import com.github.kirillmorti.bilimclass.presentation.settings.BellsScreen
+import android.webkit.CookieManager
+import android.webkit.WebStorage
+import com.github.kirillmorti.bilimclass.presentation.schedule.TimetableScreen
 import android.net.Uri
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
@@ -62,12 +55,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -76,7 +65,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.github.kirillmorti.bilimclass.core.designsystem.ClaspColors
 import com.github.kirillmorti.bilimclass.domain.model.SessionInfo
 import com.github.kirillmorti.bilimclass.presentation.about.AboutScreen
 import com.github.kirillmorti.bilimclass.presentation.analytics.AnalyticsScreen
@@ -92,9 +80,17 @@ import com.github.kirillmorti.bilimclass.presentation.ocr.OcrScreen
 import com.github.kirillmorti.bilimclass.presentation.ocr.OCR_SOURCE_PDF
 import com.github.kirillmorti.bilimclass.presentation.books.BooksScreen
 import com.github.kirillmorti.bilimclass.presentation.books.BooksLibraryScreen
+import com.github.kirillmorti.bilimclass.presentation.books.OkulykScreen
 import com.github.kirillmorti.bilimclass.presentation.books.PdfReaderScreen
+import com.github.kirillmorti.bilimclass.presentation.office.ChatsScreen
+import com.github.kirillmorti.bilimclass.presentation.office.GradesReportScreen
+import com.github.kirillmorti.bilimclass.presentation.office.HomeworkListScreen
+import com.github.kirillmorti.bilimclass.presentation.office.NewsScreen
+import com.github.kirillmorti.bilimclass.presentation.office.SchoolScreen
+import com.github.kirillmorti.bilimclass.presentation.office.SessionsScreen
+import com.github.kirillmorti.bilimclass.presentation.site.SiteScreen
 
-private data class Tab(val route: String, val titleRes: Int, val icon: ImageVector)
+internal data class Tab(val route: String, val titleRes: Int, val icon: ImageVector)
 
 private val tabs = listOf(
     Tab("home", R.string.tab_home, Icons.Rounded.Home),
@@ -113,10 +109,9 @@ private fun AppScaffold(
     showTopBar: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    var currentRoute by remember { mutableStateOf(navController.currentBackStackEntry?.destination?.route) }
-    val backStack by navController.currentBackStackEntryAsState()
-    val route = backStack?.destination?.route
-    val isTab = tabs.any { it.route == route }
+    // Вкладка узнаётся по своему маршруту, а не по текущему: иначе отступы прыгают во время перехода.
+    val owner = LocalLifecycleOwner.current as? NavBackStackEntry
+    val isTab = tabs.any { it.route == owner?.destination?.route }
 
     Scaffold(
         topBar = {
@@ -135,108 +130,71 @@ private fun AppScaffold(
             }
         },
         bottomBar = {
-            if (isTab) {
-                BilimNavBar(
-                    tabs = tabs,
-                    current = route,
-                    onSelect = { tab ->
-                        navController.navigate(tab.route) {
-                            popUpTo("home") { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                )
-            }
+            // Само меню одно на все вкладки и лежит поверх NavHost; здесь только место под него.
+            if (isTab) Spacer(Modifier.navigationBarsPadding().height(NavBarSpace))
         },
     ) { padding -> content(padding) }
 }
 
 @Composable
-private fun BilimNavBar(
-    tabs: List<Tab>,
-    current: String?,
-    onSelect: (Tab) -> Unit,
-) {
-    SurfaceNavBar {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .heightIn(min = 72.dp)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
+fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val route = backStack?.destination?.route
+    // Пока меню уезжает, оно должно помнить последнюю вкладку.
+    var lastTab by remember { mutableStateOf("home") }
+    val onTab = tabs.any { it.route == route }
+    if (onTab && route != null) SideEffect { lastTab = route }
+
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        AppRoutes(navController, factory, session)
+        AnimatedVisibility(
+            visible = onTab,
+            enter = fadeIn(tween(200)) + slideInVertically(tween(260)) { it },
+            exit = fadeOut(tween(150)) + slideOutVertically(tween(220)) { it },
+            modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            tabs.forEach { tab ->
-                val selected = current == tab.route
-                val interaction = remember { MutableInteractionSource() }
-                val iconTint = if (selected) MaterialTheme.colorScheme.onPrimary else ClaspColors.TextMuted
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(interactionSource = interaction, indication = null) { onSelect(tab) }
-                        .padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .widthIn(max = 64.dp)
-                            .fillMaxWidth(0.85f)
-                            .height(32.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(
-                                if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            tab.icon,
-                            contentDescription = stringResource(tab.titleRes),
-                            tint = iconTint,
-                            modifier = Modifier.size(20.dp),
-                        )
+            ShapeNavBar(
+                tabs = tabs,
+                current = if (onTab) route else lastTab,
+                onSelect = { tab ->
+                    navController.navigate(tab.route) {
+                        popUpTo("home") { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(tab.titleRes),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = if (selected) MaterialTheme.colorScheme.primary else ClaspColors.TextMuted,
-                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+                },
+            )
         }
     }
 }
 
-@Composable
-private fun SurfaceNavBar(content: @Composable () -> Unit) {
-    androidx.compose.material3.Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-    ) {
-        content()
-    }
-}
+private val tabRoutes = tabs.map { it.route }.toSet()
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs(): Boolean =
+    initialState.destination.route in tabRoutes && targetState.destination.route in tabRoutes
+
+/** Вкладки сменяются на месте, чтобы двигалась только фигура в меню. */
+private val tabEnter = fadeIn(tween(210, delayMillis = 60)) + scaleIn(tween(240, delayMillis = 60), initialScale = 0.985f)
+private val tabExit = fadeOut(tween(90))
 
 @Composable
-fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
-    val navController = rememberNavController()
+private fun AppRoutes(navController: NavHostController, factory: ViewModelProvider.Factory, session: SessionInfo) {
     NavHost(
         navController = navController,
         startDestination = if (session.loggedIn) "home" else "auth",
-        enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 6 } },
-        exitTransition = { fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { -it / 6 } },
-        popEnterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { -it / 6 } },
-        popExitTransition = { fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { it / 6 } },
+        enterTransition = {
+            if (betweenTabs()) tabEnter else fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 6 }
+        },
+        exitTransition = {
+            if (betweenTabs()) tabExit else fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { -it / 6 }
+        },
+        popEnterTransition = {
+            if (betweenTabs()) tabEnter else fadeIn(tween(220)) + slideInHorizontally(tween(220)) { -it / 6 }
+        },
+        popExitTransition = {
+            if (betweenTabs()) tabExit else fadeOut(tween(180)) + slideOutHorizontally(tween(180)) { it / 6 }
+        },
     ) {
         composable("auth") {
             AuthScreen(
@@ -251,6 +209,14 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
                 HomeScreen(
                     factory = factory,
                     modifier = Modifier.padding(padding),
+                    onOpenRoute = { navController.navigate(it) },
+                    onRelogin = {
+                        // Иначе страница входа сразу отдаст тот же просроченный токен.
+                        WebStorage.getInstance().deleteAllData()
+                        CookieManager.getInstance().removeAllCookies {
+                            navController.navigate("auth") { popUpTo("home") { inclusive = true } }
+                        }
+                    },
                     onOpenSchedule = {
                         navController.navigate("schedule") {
                             popUpTo("home") { saveState = true }
@@ -270,7 +236,12 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
         }
         composable("schedule") {
             AppScaffold(navController, R.string.title_schedule) { padding ->
-                ScheduleScreen(factory, Modifier.padding(padding))
+                ScheduleScreen(
+                    factory = factory,
+                    onOpenTimetable = { navController.navigate("timetable") },
+                    onOpenBells = { navController.navigate("bells") },
+                    modifier = Modifier.padding(padding),
+                )
             }
         }
         composable("subjects") {
@@ -298,7 +269,8 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
                     factory = factory,
                     modifier = Modifier.padding(padding),
                     onOpenOcr = { navController.navigate("ocr") },
-                    onOpenBooks = { navController.navigate("books") },
+                    onOpenBooks = { navController.navigate("okulyk") },
+                    onOpenRoute = { navController.navigate(it) },
                     onOpenLibrary = { navController.navigate("books_library") },
                     onOpenSettings = { navController.navigate("settings") },
                     onOpenAbout = { navController.navigate("about") },
@@ -343,7 +315,7 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
             AppScaffold(navController, R.string.title_books_library, showTopBar = true) { padding ->
                 BooksLibraryScreen(
                     onOpenBook = { id -> navController.navigate("pdf_reader/$id") },
-                    onDownload = { navController.navigate("books") },
+                    onDownload = { navController.navigate("okulyk") },
                     onRecognizePhoto = { navController.navigate("ocr") },
                     modifier = Modifier.padding(padding),
                 )
@@ -360,6 +332,43 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        composable("bells") {
+            AppScaffold(navController, R.string.bells_title) { BellsScreen(Modifier.padding(it)) }
+        }
+        composable("timetable") {
+            AppScaffold(navController, R.string.timetable_title) { TimetableScreen(Modifier.padding(it)) }
+        }
+        composable("okulyk") {
+            AppScaffold(navController, R.string.okulyk_title) { padding ->
+                OkulykScreen(
+                    onOpenBook = { id -> navController.navigate("pdf_reader/$id") },
+                    onOpenBrowser = { navController.navigate("books") },
+                    modifier = Modifier.padding(padding),
+                )
+            }
+        }
+        val openSite = { navController.navigate("site") }
+        composable("site") {
+            AppScaffold(navController, R.string.office_site) { padding -> SiteScreen(Modifier.padding(padding)) }
+        }
+        composable("office_grades") {
+            AppScaffold(navController, R.string.office_grades) { GradesReportScreen(openSite, Modifier.padding(it)) }
+        }
+        composable("office_homework") {
+            AppScaffold(navController, R.string.office_homework) { HomeworkListScreen(openSite, Modifier.padding(it)) }
+        }
+        composable("office_chats") {
+            AppScaffold(navController, R.string.office_chats) { ChatsScreen(openSite, Modifier.padding(it)) }
+        }
+        composable("office_school") {
+            AppScaffold(navController, R.string.office_school) { SchoolScreen(openSite, Modifier.padding(it)) }
+        }
+        composable("office_sessions") {
+            AppScaffold(navController, R.string.office_sessions) { SessionsScreen(openSite, Modifier.padding(it)) }
+        }
+        composable("office_news") {
+            AppScaffold(navController, R.string.office_news) { NewsScreen(openSite, Modifier.padding(it)) }
+        }
         composable("about") {
             AppScaffold(navController, R.string.title_about, showTopBar = true) { padding ->
                 AboutScreen(Modifier.padding(padding))
@@ -369,6 +378,7 @@ fun AppNavHost(factory: ViewModelProvider.Factory, session: SessionInfo) {
             AppScaffold(navController, R.string.title_settings, showTopBar = true) { padding ->
                 SettingsScreen(
                     factory = factory,
+                    onOpenBells = { navController.navigate("bells") },
                     modifier = Modifier.padding(padding),
                     onLoggedOut = {
                         navController.navigate("auth") { popUpTo("home") { inclusive = true } }

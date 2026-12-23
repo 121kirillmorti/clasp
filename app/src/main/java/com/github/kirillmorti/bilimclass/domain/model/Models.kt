@@ -5,6 +5,7 @@
  */
 package com.github.kirillmorti.bilimclass.domain.model
 
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -92,7 +93,25 @@ data class Lesson(
     val date: LocalDate? = null,
     val timeStart: LocalTime? = null,
     val timeEnd: LocalTime? = null,
+    /** Урок добавлен пользователем вручную: сервер о нём не знает. */
+    val custom: Boolean = false,
 )
+
+/** Запись ручного расписания: еженедельная или на одну дату. */
+data class CustomLesson(
+    val id: String,
+    val title: String,
+    val day: DayOfWeek,
+    val timeStart: LocalTime,
+    val timeEnd: LocalTime,
+    val date: LocalDate? = null,
+    val cabinet: String? = null,
+    val teacher: String? = null,
+    val note: String? = null,
+)
+
+/** Когда показывать еженедельные уроки из ручного расписания. */
+enum class CustomScheduleMode { WHEN_EMPTY, ALWAYS, OFF }
 
 data class ScheduleDay(val date: LocalDate? = null, val lessons: List<Lesson> = emptyList())
 
@@ -128,6 +147,8 @@ data class RadarItem(
 
 data class SessionInfo(
     val loggedIn: Boolean,
+    /** Сервер отказался продлить сеанс: кэш виден, но обновления нет до нового входа. */
+    val expired: Boolean = false,
     val login: String? = null,
     val displayName: String? = null,
     val schoolName: String? = null,

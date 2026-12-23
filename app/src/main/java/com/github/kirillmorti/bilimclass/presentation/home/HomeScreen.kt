@@ -1,10 +1,22 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Home screen matching Clasp Figma specification. Official APK untouched.
+ * Home screen matching Clasp Figma specification. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.home
 
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.EditCalendar
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.github.kirillmorti.bilimclass.presentation.common.rememberContainer
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -210,12 +222,15 @@ sealed interface HomeEvent {
     data class DaySelected(val offset: Int) : HomeEvent
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     factory: ViewModelProvider.Factory,
     modifier: Modifier = Modifier,
     onOpenSchedule: () -> Unit = {},
     onOpenGrowth: () -> Unit = {},
+    onOpenRoute: (String) -> Unit = {},
+    onRelogin: () -> Unit = {},
 ) {
     val vm: HomeViewModel = viewModel(factory = factory)
     val state by vm.ui.collectAsState()
@@ -231,10 +246,15 @@ fun HomeScreen(
     val visibleLessons = if (state.selectedDayOffset == 0) state.todayLessons else state.tomorrowLessons
     val homeworkLessons = state.todayLessons.filter { !it.homework.isNullOrBlank() }
 
+    val expired by rememberContainer().session.expired.collectAsState()
+
+    PullToRefreshBox(
+        isRefreshing = state.refreshing,
+        onRefresh = { vm.onEvent(HomeEvent.Refresh) },
+        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+    ) {
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -245,12 +265,16 @@ fun HomeScreen(
                 schoolNumber = state.schoolNumber,
                 avatarUri = state.avatarUri,
                 onPickAvatar = { launcher.launch("image/*") },
+                lessons = state.todayLessons,
+                now = state.now,
                 onEditName = {
                     nameInput = state.userName
                     showNameDialog = true
                 },
             )
         }
+        if (expired) item { ExpiredCard(onRelogin) }
+        item { QuickActions(onOpenRoute) }
         item {
             val averageFive = state.subjects.mapNotNull { it.averageFive }.takeIf { it.isNotEmpty() }?.average()
             StatCardsRow(averageFive = averageFive, homeworkCount = state.homeworkCount)
@@ -330,6 +354,7 @@ fun HomeScreen(
             )
         }
     }
+    }
 
     if (showNameDialog) {
         AlertDialog(
@@ -382,6 +407,8 @@ private fun GreetingCard(
     className: String,
     schoolNumber: String,
     avatarUri: String?,
+    lessons: List<Lesson>,
+    now: LocalDateTime,
     onPickAvatar: () -> Unit,
     onEditName: () -> Unit,
 ) {
@@ -391,11 +418,12 @@ private fun GreetingCard(
         schoolPart,
     ).joinToString(" · ").ifBlank { stringResource(R.string.home_current_period) }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(32.dp))
+            .background(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceContainerHigh))),
     ) {
         Row(
             modifier = Modifier
@@ -450,6 +478,80 @@ private fun GreetingCard(
                     Icons.Rounded.Edit,
                     contentDescription = stringResource(R.string.home_edit_name_cd),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+        dayStatus(lessons, now)?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.titleMedium,
+                color = scheme.onPrimaryContainer,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+            )
+        }
+    }
+}
+
+/** Строка «что сейчас» под приветствием; null — уроков сегодня нет или у них нет времени. */
+@Composable
+private fun dayStatus(lessons: List<Lesson>, now: LocalDateTime): String? {
+    val timed = lessons.filter { it.timeStart != null && it.timeEnd != null }
+    if (timed.isEmpty()) return null
+    val time = now.toLocalTime()
+    timed.firstOrNull { !time.isBefore(it.timeStart) && time.isBefore(it.timeEnd) }
+        ?.let { return stringResource(R.string.home_now_lesson, it.title) }
+    val next = timed.firstOrNull { time.isBefore(it.timeStart) } ?: return stringResource(R.string.home_day_done)
+    return stringResource(R.string.home_next_lesson, next.title, formatTime(next.timeStart))
+}
+
+@Composable
+private fun ExpiredCard(onRelogin: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val content = MaterialTheme.colorScheme.onErrorContainer
+        Text(stringResource(R.string.session_expired_title), style = MaterialTheme.typography.titleMedium, color = content)
+        Text(stringResource(R.string.session_expired_text), style = MaterialTheme.typography.bodyMedium, color = content)
+        Button(onClick = onRelogin) { Text(stringResource(R.string.session_relogin)) }
+    }
+}
+
+private data class QuickAction(val route: String, val icon: ImageVector, val title: Int)
+
+private val quickActions = listOf(
+    QuickAction("office_grades", Icons.Rounded.WorkspacePremium, R.string.office_grades),
+    QuickAction("timetable", Icons.Rounded.EditCalendar, R.string.timetable_title),
+    QuickAction("okulyk", Icons.AutoMirrored.Rounded.MenuBook, R.string.okulyk_title),
+    QuickAction("office_homework", Icons.Rounded.Checklist, R.string.office_homework),
+    QuickAction("office_chats", Icons.Rounded.Forum, R.string.office_chats),
+)
+
+@Composable
+private fun QuickActions(onOpen: (String) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(quickActions, key = { it.route }) { action ->
+            Column(
+                modifier = Modifier
+                    .width(116.dp)
+                    .heightIn(min = 104.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable { onOpen(action.route) }
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(action.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    stringResource(action.title),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -514,7 +616,7 @@ private fun StatCardsRow(averageFive: Double?, homeworkCount: Int) {
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = stringResource(R.string.home_to_monday),
+                    text = stringResource(R.string.home_today),
                     style = MaterialTheme.typography.bodySmall,
                     color = ClaspColors.TextMuted,
                 )

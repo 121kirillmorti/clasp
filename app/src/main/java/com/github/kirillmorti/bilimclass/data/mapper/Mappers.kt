@@ -2,7 +2,7 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * DTO ↔ Entity ↔ Domain mapping. Label trimming and null-safety happen here.
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.mapper
 
@@ -10,6 +10,7 @@ import com.github.kirillmorti.bilimclass.core.util.cleanComment
 import com.github.kirillmorti.bilimclass.core.util.cleanLabel
 import com.github.kirillmorti.bilimclass.core.util.parseDateOrNull
 import com.github.kirillmorti.bilimclass.core.util.parseTimeOrNull
+import com.github.kirillmorti.bilimclass.data.local.db.CustomLessonEntity
 import com.github.kirillmorti.bilimclass.data.local.db.LessonEntity
 import com.github.kirillmorti.bilimclass.data.local.db.MarkEntity
 import com.github.kirillmorti.bilimclass.data.remote.dto.LessonDto
@@ -17,6 +18,7 @@ import com.github.kirillmorti.bilimclass.data.remote.dto.MarkBlockDto
 import com.github.kirillmorti.bilimclass.data.remote.dto.MarkEntryDto
 import com.github.kirillmorti.bilimclass.data.remote.dto.ScheduleDayDto
 import com.github.kirillmorti.bilimclass.data.remote.dto.asFlexibleString
+import com.github.kirillmorti.bilimclass.domain.model.CustomLesson
 import com.github.kirillmorti.bilimclass.domain.model.Lesson
 import com.github.kirillmorti.bilimclass.domain.model.Mark
 import com.github.kirillmorti.bilimclass.domain.model.MarkValue
@@ -62,8 +64,8 @@ fun LessonDto.toEntity(date: String?): LessonEntity {
         teacher = teacherText(),
         cabinet = cabinetText(),
         homework = homeworkText(),
-        hasFiles = hasFiles == true,
-        hasBooks = hasBooks == true,
+        hasFiles = filesPresent(),
+        hasBooks = booksPresent(),
         date = date,
         timeStart = start.iso(),
         timeEnd = end.iso(),
@@ -85,6 +87,33 @@ fun LessonEntity.toDomain(): Lesson = Lesson(
     date = parseDateOrNull(date),
     timeStart = parseTimeOrNull(timeStart),
     timeEnd = parseTimeOrNull(timeEnd),
+)
+
+fun CustomLessonEntity.toDomain(): CustomLesson? {
+    val start = parseTimeOrNull(timeStart) ?: return null
+    return CustomLesson(
+        id = id,
+        title = title,
+        day = java.time.DayOfWeek.of(dayOfWeek.coerceIn(1, 7)),
+        timeStart = start,
+        timeEnd = parseTimeOrNull(timeEnd) ?: start.plusMinutes(45),
+        date = parseDateOrNull(date),
+        cabinet = cabinet,
+        teacher = teacher,
+        note = note,
+    )
+}
+
+fun CustomLesson.toEntity(): CustomLessonEntity = CustomLessonEntity(
+    id = id,
+    title = title.cleanLabel(),
+    dayOfWeek = (date?.dayOfWeek ?: day).value,
+    timeStart = timeStart.iso().orEmpty(),
+    timeEnd = timeEnd.iso().orEmpty(),
+    date = date.iso(),
+    cabinet = cabinet?.trim()?.takeIf { it.isNotEmpty() },
+    teacher = teacher?.trim()?.takeIf { it.isNotEmpty() },
+    note = note?.trim()?.takeIf { it.isNotEmpty() },
 )
 
 private fun MarkBlockDto.asValue(): MarkValue = MarkValue(

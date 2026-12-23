@@ -19,9 +19,9 @@ android {
         applicationId = "com.github.kirillmorti.bilimclass"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 2
+        versionCode = 3
         // Должно совпадать с AppMetadata.VERSION_NAME (Кирилл, 121kirillmorti).
-        versionName = "0.2.0-alpha"
+        versionName = "0.3.0-alpha"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

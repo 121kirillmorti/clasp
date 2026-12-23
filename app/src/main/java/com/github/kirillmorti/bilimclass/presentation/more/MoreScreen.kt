@@ -2,7 +2,7 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Вкладка «Ещё»: профиль, инструменты, настройки, экспорт и сброс данных.
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.more
 
@@ -15,6 +15,14 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -109,6 +117,18 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+
+private data class OfficeEntry(val route: String, val icon: ImageVector, val title: Int, val hint: Int)
+
+private val officeEntries = listOf(
+    OfficeEntry("office_grades", Icons.Rounded.WorkspacePremium, R.string.office_grades, R.string.office_grades_hint),
+    OfficeEntry("office_homework", Icons.Rounded.Checklist, R.string.office_homework, R.string.office_homework_hint),
+    OfficeEntry("office_chats", Icons.Rounded.Forum, R.string.office_chats, R.string.office_chats_hint),
+    OfficeEntry("office_school", Icons.Rounded.Groups, R.string.office_school, R.string.office_school_hint),
+    OfficeEntry("office_sessions", Icons.Rounded.Devices, R.string.office_sessions, R.string.office_sessions_hint),
+    OfficeEntry("office_news", Icons.Rounded.Newspaper, R.string.office_news, R.string.office_news_hint),
+    OfficeEntry("site", Icons.Rounded.Language, R.string.office_site, R.string.office_site_hint),
+)
 
 data class MoreUiState(
     val profile: LocalProfile = LocalProfile(),
@@ -318,6 +338,7 @@ fun MoreScreen(
     onOpenOcr: () -> Unit = {},
     onOpenBooks: () -> Unit = {},
     onOpenLibrary: () -> Unit = {},
+    onOpenRoute: (String) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
     onLoggedOut: () -> Unit = {},
@@ -423,6 +444,16 @@ fun MoreScreen(
                 profile = state.profile,
                 onPickAvatar = { avatarLauncher.launch("image/*") },
                 onEdit = { showEditProfile = true },
+            )
+        }
+
+        item { MoreSectionHeader(stringResource(R.string.office_section)) }
+        items(officeEntries, key = { it.route }) { entry ->
+            MoreActionCard(
+                icon = entry.icon,
+                title = stringResource(entry.title),
+                subtitle = stringResource(entry.hint),
+                onClick = { onOpenRoute(entry.route) },
             )
         }
 
