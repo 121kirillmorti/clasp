@@ -68,3 +68,7 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`
 ## Дисклеймер
 
 Это независимый неофициальный клиент. Он не имеет отношения к Bilim Group Ltd, BilimLand и официальному приложению BilimClass. Используйте на свой страх и риск.
+
+## Лицензия
+
+[MIT](LICENSE). Языковые данные Tesseract в `app/src/main/assets/tessdata` распространяются под своей [лицензией Apache 2.0](app/src/main/assets/tessdata/LICENSE.tessdata.txt).

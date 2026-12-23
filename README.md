@@ -71,4 +71,4 @@ This is an independent, unofficial client. It is not connected to Bilim Group Lt
 
 ## License
 
-Personal / educational use. See repository for details.
+[MIT](LICENSE). The Tesseract language data in `app/src/main/assets/tessdata` is distributed under its own [Apache 2.0 license](app/src/main/assets/tessdata/LICENSE.tessdata.txt).
