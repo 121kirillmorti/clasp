@@ -2,7 +2,7 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Напоминания об уроках через WorkManager (локально, без сервера).
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.notifications
 

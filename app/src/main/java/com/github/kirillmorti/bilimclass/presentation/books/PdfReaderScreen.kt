@@ -2,7 +2,7 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Чтение локального PDF через android.graphics.pdf.PdfRenderer и передача страницы в OCR.
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.books
 
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -186,7 +187,7 @@ fun PdfReaderScreen(
     }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(20.dp),
+        modifier = modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -280,6 +281,8 @@ fun PdfReaderScreen(
             ) {
                 Text(stringResource(R.string.pdf_reader_next))
             }
+        }
+        Row(modifier = Modifier.fillMaxWidth()) {
             Button(
                 onClick = {
                     val source = bitmap
@@ -301,7 +304,7 @@ fun PdfReaderScreen(
                 enabled = bitmap != null,
                 modifier = Modifier.heightIn(min = 48.dp).weight(1f),
             ) {
-                Text(stringResource(R.string.pdf_reader_recognize))
+                Text(stringResource(R.string.pdf_reader_recognize), maxLines = 1)
             }
         }
     }

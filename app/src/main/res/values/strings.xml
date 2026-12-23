@@ -124,7 +124,7 @@
     <string name="home_current_period">Текущий период</string>
     <string name="home_avg_score">Ср. балл</string>
     <string name="home_homework">Домашка</string>
-    <string name="home_tasks_count">%1$d заданий</string>
+    <string name="home_tasks_count">Заданий: %1$d</string>
     <string name="home_to_monday">к понедельнику</string>
     <string name="home_advice_badge">Совет дня</string>
     <string name="home_advice_weak">Обрати внимание на предмет «%1$s» — он ниже остальных. 10 минут повторения в день помогут выйти на новую оценку.</string>
@@ -292,5 +292,131 @@
     <string name="about_developer_title">О разработчике</string>
     <string name="about_developer_hint">Неофициальный клиент создан с нуля.</string>
     <string name="about_disclaimer_title">Дисклеймер</string>
-    <string name="about_disclaimer">Неофициальный клиент. Не связан с Bilim Group Ltd / BilimLand. Официальный APK не модифицируется и не декомпилируется.</string>
+    <string name="about_disclaimer">Неофициальный клиент. Не связан с Bilim Group Ltd / BilimLand. Код официального приложения не используется.</string>
+
+    <!-- загрузка разделов с сервера -->
+    <string name="remote_error">Не удалось загрузить</string>
+    <string name="remote_retry">Повторить</string>
+    <string name="remote_open_site">Открыть сайт</string>
+    <string name="remote_blocked">Сервер BilimClass не принял запрос приложения. Этот раздел можно открыть на официальном сайте.</string>
+
+    <!-- кабинет ученика -->
+    <string name="office_section">BilimClass</string>
+    <string name="office_grades">Табель</string>
+    <string name="office_grades_hint">Оценки за четверти, год и пропуски</string>
+    <string name="office_homework">Все домашние задания</string>
+    <string name="office_homework_hint">По месяцам, с файлами учителя</string>
+    <string name="office_chats">Чаты</string>
+    <string name="office_chats_hint">Переписка с учителями</string>
+    <string name="office_school">Класс и семья</string>
+    <string name="office_school_hint">Группы, родители, дети</string>
+    <string name="office_sessions">Входы в аккаунт</string>
+    <string name="office_sessions_hint">Устройства и история входов</string>
+    <string name="office_news">Новости</string>
+    <string name="office_news_hint">Публикации BilimClass</string>
+    <string name="office_site">Официальный сайт</string>
+    <string name="office_site_hint">Всё остальное: ответы в чатах, сдача заданий</string>
+    <string name="grades_quarter">%1$d четверть</string>
+    <string name="grades_year">Год</string>
+    <string name="grades_empty">Оценок пока нет</string>
+    <string name="grades_lessons">Уроков: %1$d · СОР и СОЧ: %2$d</string>
+    <string name="grades_exam">Экзамен</string>
+    <string name="grades_final">Итог</string>
+    <string name="grades_missed">Пропуски: %1$d · по болезни: %2$d · без причины: %3$d</string>
+    <string name="homework_empty">Домашних заданий нет</string>
+    <string name="homework_files">Показать файлы</string>
+    <string name="homework_files_empty">Файлов нет</string>
+    <string name="homework_no_text">Без описания</string>
+    <string name="chats_contacts">Кому можно написать</string>
+    <string name="chats_empty">Чатов пока нет</string>
+    <string name="chats_reply">Ответить на сайте</string>
+    <string name="school_groups">Классы и группы</string>
+    <string name="school_parents">Родители</string>
+    <string name="school_children">Дети</string>
+    <string name="school_empty">Сервер не вернул данных</string>
+    <string name="sessions_current">Это устройство</string>
+    <string name="sessions_active">Активные</string>
+    <string name="sessions_ended">Завершённые</string>
+    <string name="sessions_password">BilimClass просит сменить пароль. Это можно сделать на официальном сайте.</string>
+    <string name="news_empty">Новостей нет</string>
+    <string name="site_refresh">Обновить страницу</string>
+
+    <!-- каталог okulyk.kz -->
+    <string name="okulyk_title">Учебники okulyk.kz</string>
+    <string name="okulyk_hint">Выберите класс — книга скачается сразу на полку</string>
+    <string name="okulyk_grade">%1$d класс</string>
+    <string name="okulyk_search">Название или автор</string>
+    <string name="okulyk_all_languages">Все языки</string>
+    <string name="okulyk_download">Скачать</string>
+    <string name="okulyk_open">Читать</string>
+    <string name="okulyk_cancel">Отменить загрузку</string>
+    <string name="okulyk_nothing">Ничего не найдено</string>
+    <string name="okulyk_browser">Открыть сайт в браузере</string>
+    <string name="okulyk_err_no_pdf">На okulyk.kz нет PDF этой книги, её раздаёт только издательство</string>
+    <string name="okulyk_err_not_pdf">Сайт прислал не PDF. Попробуйте позже</string>
+    <string name="okulyk_err_network">Загрузка прервалась. Нажмите «Скачать», и она продолжится</string>
+    <string name="okulyk_err_storage">Не хватает места на устройстве</string>
+    <string name="okulyk_browser_saved">Книга скачивается на полку</string>
+
+    <!-- сессия и новый дизайн -->
+    <string name="session_expired_title">Вход устарел</string>
+    <string name="session_expired_text">BilimClass завершил сеанс, поэтому данные не обновляются. Сохранённое останется на месте.</string>
+    <string name="session_relogin">Войти заново</string>
+    <string name="settings_accent">Цвет приложения</string>
+    <string name="accent_blossom">Сакура</string>
+    <string name="accent_ocean">Океан</string>
+    <string name="accent_forest">Лес</string>
+    <string name="accent_sunset">Закат</string>
+    <string name="accent_grape">Виноград</string>
+    <string name="accent_dynamic">Как обои</string>
+    <string name="home_next_lesson">Дальше: %1$s, %2$s</string>
+    <string name="home_now_lesson">Сейчас: %1$s</string>
+    <string name="home_day_done">На сегодня уроков больше нет</string>
+
+    <!-- своё расписание -->
+    <string name="timetable_title">Моё расписание</string>
+    <string name="timetable_hint">Уроки, которые вы добавили сами. Они хранятся только на этом устройстве.</string>
+    <string name="timetable_mode">Когда показывать</string>
+    <string name="timetable_mode_empty">Если пусто</string>
+    <string name="timetable_mode_always">Всегда</string>
+    <string name="timetable_mode_off">Не показывать</string>
+    <string name="timetable_mode_note">Режим действует на еженедельные уроки. Разовые видны всегда.</string>
+    <string name="timetable_copy">Скопировать эту неделю</string>
+    <string name="timetable_copy_ask">Еженедельные уроки в «Моём расписании» заменятся уроками этой недели.</string>
+    <string name="timetable_copied">Скопировано уроков: %1$d</string>
+    <string name="timetable_copy_none">На этой неделе нет уроков с указанным временем</string>
+    <string name="timetable_empty">Своих уроков пока нет</string>
+    <string name="timetable_once">Разовые</string>
+    <string name="lesson_add">Добавить урок</string>
+    <string name="lesson_edit">Изменить урок</string>
+    <string name="lesson_delete">Удалить</string>
+    <string name="lesson_name">Предмет</string>
+    <string name="lesson_start">Начало</string>
+    <string name="lesson_end">Конец</string>
+    <string name="lesson_cabinet">Кабинет</string>
+    <string name="lesson_teacher">Учитель</string>
+    <string name="lesson_note">Домашка или заметка</string>
+    <string name="lesson_weekly">Каждую неделю</string>
+    <string name="lesson_once">Только %1$s</string>
+    <string name="lesson_bad_time">Конец должен быть позже начала</string>
+    <string name="lesson_mine">Мой урок</string>
+    <string name="lesson_theme">Тема</string>
+    <string name="lesson_homework">Домашнее задание</string>
+    <string name="lesson_your_grade">Ваша оценка</string>
+    <string name="week_prev">Предыдущая неделя</string>
+    <string name="week_next">Следующая неделя</string>
+    <string name="schedule_empty_day">Уроков нет или сервер их не прислал</string>
+
+    <!-- рейтинг урока -->
+    <string name="rating_official">Оценки класса в BilimClass</string>
+    <string name="rating_official_hint">Сколько учеников и какие оценки получили, показывает только официальное приложение: другим программам сервер эти данные не отдаёт.</string>
+
+    <!-- время уроков по номерам -->
+    <string name="bells_title">Время уроков</string>
+    <string name="bells_hint">Задайте начало урока по его номеру в дне, например 1 — 14:00. Это время заменит то, что прислал BilimClass. Без своего времени остаётся время с сервера.</string>
+    <string name="bells_number">%1$d урок</string>
+    <string name="bells_reset">Сбросить</string>
+    <string name="bells_add">Добавить урок</string>
+    <string name="bells_remove">Убрать время урока %1$d</string>
+    <string name="bells_length">Длина урока: %1$d мин</string>
 </resources>

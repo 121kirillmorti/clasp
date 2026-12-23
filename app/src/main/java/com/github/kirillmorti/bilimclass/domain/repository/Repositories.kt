@@ -1,13 +1,16 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Domain repository contracts. Official APK is not modified or decompiled.
+ * Domain repository contracts. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.domain.repository
 
+import com.github.kirillmorti.bilimclass.core.designsystem.AccentTheme
 import com.github.kirillmorti.bilimclass.core.designsystem.AppShapeStyle
 import com.github.kirillmorti.bilimclass.core.designsystem.ThemeMode
 import com.github.kirillmorti.bilimclass.core.designsystem.ThemeSettings
+import com.github.kirillmorti.bilimclass.domain.model.CustomLesson
+import com.github.kirillmorti.bilimclass.domain.model.CustomScheduleMode
 import com.github.kirillmorti.bilimclass.domain.model.Lesson
 import com.github.kirillmorti.bilimclass.domain.model.Mark
 import com.github.kirillmorti.bilimclass.data.remote.dto.UserDto
@@ -18,6 +21,16 @@ import java.time.LocalDate
 
 interface BilimClassRepository {
     fun observeLessons(): Flow<List<Lesson>>
+
+    /** Ручное расписание; в [observeLessons] его уроки уже подмешаны. */
+    fun observeCustomLessons(): Flow<List<CustomLesson>>
+    fun customScheduleMode(): StateFlow<CustomScheduleMode>
+    fun setCustomScheduleMode(mode: CustomScheduleMode)
+    suspend fun saveCustomLesson(lesson: CustomLesson)
+    suspend fun deleteCustomLesson(id: String)
+
+    /** Заменяет еженедельное расписание уроками официальной недели. Возвращает число уроков. */
+    suspend fun copyWeekToCustom(monday: LocalDate): Int
     fun observeMarks(): Flow<List<Mark>>
     suspend fun sync(from: LocalDate, to: LocalDate): Result<Unit>
     suspend fun login(
@@ -51,4 +64,5 @@ interface SettingsRepository {
     suspend fun setAmoled(enabled: Boolean)
     suspend fun setTextScale(scale: Float)
     suspend fun setShapeStyle(style: AppShapeStyle)
+    suspend fun setAccent(accent: AccentTheme)
 }

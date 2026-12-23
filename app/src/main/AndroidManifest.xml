@@ -2,7 +2,7 @@
 <!--
   BilimClass Unofficial Android Client
   Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
-  Official APK is not modified or decompiled.
+  Contains no code from the official app.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Запрашивается только при первом включении напоминаний об уроках. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <queries>
+        <package android:name="com.bilimland.bilimclass" />
+    </queries>
 
     <application
         android:name=".BilimClassApp"

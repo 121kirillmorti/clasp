@@ -2,7 +2,7 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * DTOs mirror the observed bilimclass.kz JSON shapes. All fields are nullable/defaulted:
- * missing or malformed fields never crash the app. Official APK is not modified or decompiled.
+ * missing or malformed fields never crash the app. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.remote.dto
 
@@ -138,7 +138,26 @@ data class UserDto(
         firstText(str(login, name, fio), user?.displayLogin(), studentInfo?.displayLogin())
 
     fun eduYearValue(): String? =
-        firstText(str(eduYear, school.field("eduYear")), user?.eduYearValue(), studentInfo?.eduYearValue())
+        firstText(
+            // В user_info год лежит в school.eduYears[] с флагом isCurrent, а не в отдельном поле.
+            currentEduYear(school.field("eduYears")),
+            str(eduYear, school.field("eduYear")),
+            user?.eduYearValue(),
+            studentInfo?.eduYearValue(),
+        )
+
+    private fun currentEduYear(years: JsonElement?): String? = (years as? JsonArray)
+        ?.firstOrNull { it.field("isCurrent").asFlexibleString() in setOf("true", "1") }
+        .field("eduYear")
+        .asFlexibleString()
+
+    /** Все учебные группы ученика: подгруппы (языки, информатика) ведутся в отдельных журналах. */
+    fun allStudentGroupUuids(): List<String> = buildList {
+        studentGroupUuid()?.let(::add)
+        (studentGroupUuids as? JsonArray)?.forEach { item -> item.asFlexibleString()?.let(::add) }
+        user?.allStudentGroupUuids()?.let(::addAll)
+        studentInfo?.allStudentGroupUuids()?.let(::addAll)
+    }.distinct()
 
     fun schoolId(): String? = firstText(
         str(
@@ -296,8 +315,11 @@ data class LessonDto(
     val teacherFio: JsonElement? = null,
     val teacher: JsonElement? = null,
     val timeslot: JsonElement? = null,
+    /** Раздел расписания кладёт время сюда: {"label","timeStart","timeEnd"}. */
+    val time: JsonElement? = null,
     val timeStart: JsonElement? = null,
     val timeEnd: JsonElement? = null,
+    val homeworkUuid: String? = null,
     val cabinet: JsonElement? = null,
     val room: JsonElement? = null,
     val homeworkBody: JsonElement? = null,
@@ -324,9 +346,11 @@ data class LessonDto(
     fun teacherText(): String? = teacherFio.asTextValue() ?: teacher.asTextValue()
     fun cabinetText(): String? = cabinet.asTextValue() ?: room.asTextValue()
     fun homeworkText(): String? = homeworkBody.asTextValue() ?: homework.asTextValue()
-    fun timeStartText(): String? = timeStart.asTextValue()
-    fun timeEndText(): String? = timeEnd.asTextValue()
-    fun timeslotOrNull(): String? = timeslot.asTextValue()?.takeIf { it.isNotBlank() }
+    fun filesPresent(): Boolean = hasFiles == true || homework.field("hasFiles").asFlexibleString() == "true"
+    fun booksPresent(): Boolean = hasBooks == true || homework.field("hasBooks").asFlexibleString() == "true"
+    fun timeStartText(): String? = timeStart.asTextValue() ?: time.field("timeStart").asFlexibleString()
+    fun timeEndText(): String? = timeEnd.asTextValue() ?: time.field("timeEnd").asFlexibleString()
+    fun timeslotOrNull(): String? = (timeslot.asTextValue() ?: time.field("label").asFlexibleString())?.takeIf { it.isNotBlank() }
 }
 
 /** Внутри блока оценки: mark (число | null), markMax, markType, subjectId, comment. */

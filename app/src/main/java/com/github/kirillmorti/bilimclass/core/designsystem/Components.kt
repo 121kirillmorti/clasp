@@ -2,7 +2,7 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Expressive UI components with haptic feedback and Clasp grade color helpers.
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.core.designsystem
 

@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Unit-тесты парсинга дат из ответов BilimClass. Official APK untouched.
+ * Unit-тесты парсинга дат из ответов BilimClass. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.core.util
 

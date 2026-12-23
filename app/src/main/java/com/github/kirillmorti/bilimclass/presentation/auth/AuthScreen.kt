@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Authorization screen (Clasp Figma design) + AuthViewModel. Official APK is not modified or decompiled.
+ * Authorization screen (Clasp Figma design) + AuthViewModel. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.auth
 
@@ -110,7 +110,7 @@ sealed interface AuthEvent {
 class AuthViewModel(
     private val repo: BilimClassRepository,
 ) : ViewModel() {
-    private val _ui = MutableStateFlow(AuthUiState(loggedIn = repo.session().loggedIn))
+    private val _ui = MutableStateFlow(AuthUiState(loggedIn = repo.session().run { loggedIn && !expired }))
     val ui: StateFlow<AuthUiState> = _ui.asStateFlow()
 
     fun onEvent(event: AuthEvent) {

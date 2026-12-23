@@ -8,24 +8,21 @@
   <a href="README.ru.md">Русский</a> · <a href="README.md">English</a>
 </p>
 
-**clasp** is an unofficial Android client for [BilimClass](https://www.bilimclass.kz), built with Kotlin and Jetpack Compose. It is not affiliated with Bilim Group Ltd / BilimLand. The official APK is not modified or decompiled.
+**clasp** is an unofficial Android client for [BilimClass](https://www.bilimclass.kz), built with Kotlin and Jetpack Compose. It is not affiliated with Bilim Group Ltd / BilimLand. clasp contains no code from the official app; its package was only examined to learn request addresses.
 
 Developer: **Кирилл (121kirillmorti)** — https://github.com/121kirillmorti
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="19%" alt="Home" />
-  <img src="docs/screenshots/schedule.png" width="19%" alt="Schedule" />
-  <img src="docs/screenshots/subjects.png" width="19%" alt="Subjects" />
-  <img src="docs/screenshots/analytics.png" width="19%" alt="Analytics" />
-  <img src="docs/screenshots/growth.png" width="19%" alt="Growth" />
+  <img src="docs/screenshots/home.png" width="32%" alt="Home" />
+  <img src="docs/screenshots/schedule.png" width="32%" alt="Schedule" />
+  <img src="docs/screenshots/bells.png" width="32%" alt="Lesson times" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/settings.png" width="24%" alt="Settings" />
-  <img src="docs/screenshots/ocr.png" width="24%" alt="OCR" />
-  <img src="docs/screenshots/books.png" width="24%" alt="Books" />
-  <img src="docs/screenshots/more.png" width="24%" alt="More" />
+  <img src="docs/screenshots/books.png" width="32%" alt="Textbooks" />
+  <img src="docs/screenshots/more.png" width="32%" alt="More" />
+  <img src="docs/screenshots/settings.png" width="32%" alt="Settings" />
 </p>
 
 ## Features
@@ -35,13 +32,22 @@ Developer: **Кирилл (121kirillmorti)** — https://github.com/121kirillmor
 - Schedule by date and time with lesson numbers, current-lesson highlight, bell countdown and homework markers.
 - Grades shown as percentages using the official BilimClass scale (40% → 3, 65% → 4, 85% → 5) and the official FO/SOR/SOCH weighting.
 - Compact marks table and an interactive grade sandbox (forecast, weights, virtual grades, "how many fives" planner).
+- Your own timetable: weekly and one-off lessons, copy of the current week. Useful when the server sends nothing.
+- Lesson times by number in Settings, for your own bell schedule.
+- Term and year report with absences, monthly homework with files, chats (read-only), class and family, account sign-ins, news.
+- The official website inside the app for everything without a native screen.
 - Personal analytics: subject and lesson averages, grade dynamics, heatmap, absences and comments.
 - Growth zone: target for the term, growth points, achievements and a weekly homework plan.
 - Local profile: editable name and avatar (stored on device only).
-- Tools: on-device OCR of a textbook page (Russian + Kazakh, copy/share the recognized text with any AI assistant), a PDF library with page rendering, and an in-app WebView for downloading books from okulyk.kz.
-- Material 3 Expressive design with animated tab switching, dark/light themes, AMOLED mode, text scale and shape options.
+- Tools: on-device OCR of a textbook page (Russian + Kazakh, copy/share the recognized text with any AI assistant), an okulyk.kz textbook catalogue (grade, language, search) that downloads straight to the shelf, and a PDF library.
+- Material 3 Expressive design with a shape-morphing navigation bar, six colour themes including wallpaper colours, dark/light themes, AMOLED mode, text scale and shape options.
 - Russian and Kazakh interface languages.
 - Offline cache (Room) and encrypted session storage (EncryptedSharedPreferences).
+
+## Limitations
+
+- Comparing grades with the class (how many pupils got which grade) works only in the official app: the server does not give this data to third-party software. A lesson card can open the official app if it is installed.
+- Some okulyk.kz textbooks have no PDF and are distributed only by the publisher.
 
 ## Tech stack
 

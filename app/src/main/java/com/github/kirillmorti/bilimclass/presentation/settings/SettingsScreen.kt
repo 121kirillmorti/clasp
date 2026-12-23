@@ -2,10 +2,25 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Оформление: цвета, размер текста, форма карточек, язык и выход.
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.settings
 
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.github.kirillmorti.bilimclass.core.designsystem.AccentTheme
+import com.github.kirillmorti.bilimclass.core.designsystem.dynamicColorSupported
+import com.github.kirillmorti.bilimclass.core.designsystem.previewColor
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,6 +64,7 @@ import kotlinx.coroutines.launch
 
 sealed interface SettingsEvent {
     data class Mode(val mode: ThemeMode) : SettingsEvent
+    data class Accent(val accent: AccentTheme) : SettingsEvent
     data class Amoled(val enabled: Boolean) : SettingsEvent
     data class TextScale(val value: Float) : SettingsEvent
     data class ShapeStyleChanged(val style: AppShapeStyle) : SettingsEvent
@@ -65,6 +81,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             when (event) {
                 is SettingsEvent.Mode -> settings.setThemeMode(event.mode)
+                is SettingsEvent.Accent -> settings.setAccent(event.accent)
                 is SettingsEvent.Amoled -> settings.setAmoled(event.enabled)
                 is SettingsEvent.TextScale -> settings.setTextScale(event.value)
                 is SettingsEvent.ShapeStyleChanged -> settings.setShapeStyle(event.style)
@@ -79,6 +96,7 @@ fun SettingsScreen(
     factory: ViewModelProvider.Factory,
     modifier: Modifier = Modifier,
     onLoggedOut: () -> Unit = {},
+    onOpenBells: () -> Unit = {},
 ) {
     val vm: SettingsViewModel = viewModel(factory = factory)
     val theme by vm.ui.collectAsState()
@@ -133,6 +151,16 @@ fun SettingsScreen(
                     selected = theme.mode == mode,
                     onClick = { vm.onEvent(SettingsEvent.Mode(mode)) },
                 )
+            }
+        }
+
+        Text(stringResource(R.string.settings_accent), style = MaterialTheme.typography.titleMedium)
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AccentTheme.entries.filter { it != AccentTheme.DYNAMIC || dynamicColorSupported }.forEach { accent ->
+                AccentSwatch(accent, theme.accent == accent) { vm.onEvent(SettingsEvent.Accent(accent)) }
             }
         }
 
@@ -192,6 +220,9 @@ fun SettingsScreen(
             }
         }
 
+        Text(stringResource(R.string.bells_title), style = MaterialTheme.typography.titleMedium)
+        FilledTonalButton(onClick = onOpenBells) { Text(stringResource(R.string.bells_title)) }
+
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = {
@@ -202,5 +233,42 @@ fun SettingsScreen(
         ) {
             Text(stringResource(R.string.settings_logout))
         }
+    }
+}
+
+@Composable
+private fun AccentSwatch(accent: AccentTheme, selected: Boolean, onClick: () -> Unit) {
+    val label = stringResource(
+        when (accent) {
+            AccentTheme.BLOSSOM -> R.string.accent_blossom
+            AccentTheme.OCEAN -> R.string.accent_ocean
+            AccentTheme.FOREST -> R.string.accent_forest
+            AccentTheme.SUNSET -> R.string.accent_sunset
+            AccentTheme.GRAPE -> R.string.accent_grape
+            AccentTheme.DYNAMIC -> R.string.accent_dynamic
+        },
+    )
+    val color = if (accent == AccentTheme.DYNAMIC) {
+        MaterialTheme.colorScheme.tertiary
+    } else {
+        accent.previewColor(isSystemInDarkTheme())
+    }
+    val ring by animateDpAsState(if (selected) 4.dp else 0.dp, label = "accent")
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(6.dp),
+    ) {
+        Box(
+            Modifier
+                .size(56.dp)
+                .border(ring, MaterialTheme.colorScheme.onSurface, CircleShape)
+                .padding(6.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+        Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp))
     }
 }

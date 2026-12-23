@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Ktor client: bearer + cookie + CSRF headers. Official APK is not modified or decompiled.
+ * Ktor client: bearer + cookie + CSRF headers. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.remote
 
@@ -24,9 +24,15 @@ import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.call.body
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+
+private const val TOKEN_EXPIRED = 426
+
+/** Сервер отверг сам refresh-токен (412 «сессия завершена»), а не сеть моргнула. */
+private val REFRESH_REJECTED = setOf(400, 401, 412, 422)
 
 internal val AppJson = Json {
     ignoreUnknownKeys = true
@@ -50,18 +56,30 @@ fun createUnauthenticatedClient(): HttpClient = HttpClient(OkHttp) {
     }
 }
 
-/** Обновление access-токена: POST /api/v2/os/guest/refresh_token {"refreshToken": ...}. */
+/** Обновление access-токена: POST /api/v2/os/refresh_token {"refreshToken": ...}. */
 class TokenRefresher(private val session: SessionManager) {
     private val client = createUnauthenticatedClient()
 
     suspend fun refresh(refreshToken: String): TokenPairDto? {
-        if (refreshToken.isBlank()) return null
+        // Отклонённый refresh-токен повторно не отправляем: до нового входа ответ не изменится.
+        if (session.expired.value) return null
+        if (refreshToken.isBlank()) {
+            session.markExpired()
+            return null
+        }
         val tokens = runCatching {
-            client.post {
+            val response = client.post {
                 url(fullUrl(ApiConfig.Endpoints.REFRESH))
+                header("Accept", "application/json")
+                session.accessToken()?.let { header("Authorization", "Bearer $it") }
+                session.schoolId()?.let { header("x-school-id", it) }
                 contentType(ContentType.Application.Json)
                 setBody(mapOf("refreshToken" to refreshToken))
-            }.body<TokenPairDto>()
+            }
+            // Только код ответа: токены в журнал не попадают.
+            android.util.Log.i("BilimClassHttp", "REFRESH: ${response.status.value}")
+            if (response.status.value in REFRESH_REJECTED) session.markExpired()
+            response.body<TokenPairDto>()
         }.getOrNull() ?: return null
         val access = tokens.effectiveAccess() ?: return null
         session.saveTokens(access, tokens.effectiveRefresh(), tokens.expiresSeconds())
@@ -89,6 +107,8 @@ fun createAuthenticatedClient(session: SessionManager, refresher: TokenRefresher
             requestTimeoutMillis = ApiConfig.REQUEST_TIMEOUT_MS
         }
         install(Auth) {
+            // Просроченный токен BilimClass отдаёт кодом 426, а не 401 (см. axiosReject426 на сайте).
+            reAuthorizeOnResponse { it.status.value == TOKEN_EXPIRED || it.status == HttpStatusCode.Unauthorized }
             bearer {
                 loadTokens {
                     session.accessToken()?.takeIf { it.isNotBlank() }?.let { access ->
@@ -96,7 +116,7 @@ fun createAuthenticatedClient(session: SessionManager, refresher: TokenRefresher
                     }
                 }
                 refreshTokens {
-                    val tokens = refresher.refresh(oldTokens?.refreshToken ?: session.refreshToken().orEmpty())
+                    val tokens = refresher.refresh(session.refreshToken() ?: oldTokens?.refreshToken.orEmpty())
                     val access = tokens?.effectiveAccess()
                     if (access.isNullOrBlank()) return@refreshTokens null
                     BearerTokens(access, tokens?.effectiveRefresh() ?: oldTokens?.refreshToken.orEmpty())
@@ -110,7 +130,7 @@ fun createAuthenticatedClient(session: SessionManager, refresher: TokenRefresher
                     val safe = message.replace(
                         Regex("(?i)(authorization|cookie|set-cookie|x-csrf-token|x-xsrf-token):\\s*[^\\n]+"),
                         "$1: <redacted>",
-                    )
+                    ).replace(Regex("\\?\\S+"), "?…") // в параметрах — идентификаторы ученика и школы
                     android.util.Log.d("BilimClassHttp", safe)
                 }
             }

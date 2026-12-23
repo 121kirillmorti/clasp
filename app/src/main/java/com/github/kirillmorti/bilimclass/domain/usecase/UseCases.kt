@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Use cases: diary grouping, schedule timer, radar, analytics, anti-gap. Official APK untouched.
+ * Use cases: diary grouping, schedule timer, radar, analytics, anti-gap. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.domain.usecase
 
@@ -47,7 +47,9 @@ class SyncUseCase(private val repo: BilimClassRepository) {
 /** Группируем по subjectId (надёжно), затем по очищенному названию предмета. */
 class ObserveDiaryUseCase(private val repo: BilimClassRepository) {
     operator fun invoke(): Flow<List<DiarySubject>> =
-        combine(repo.observeLessons(), repo.observeMarks()) { lessons, marks ->
+        combine(repo.observeLessons(), repo.observeMarks()) { allLessons, marks ->
+            // Ручные уроки не предметы дневника: оценок по ним на сервере нет.
+            val lessons = allLessons.filterNot { it.custom }
             val lessonsByUuid = lessons.associateBy { it.scheduleUuid }
             fun lessonKey(lesson: Lesson): String =
                 lesson.subjectId?.takeIf { it.isNotBlank() } ?: lesson.title.cleanLabel().ifBlank { "Без предмета" }

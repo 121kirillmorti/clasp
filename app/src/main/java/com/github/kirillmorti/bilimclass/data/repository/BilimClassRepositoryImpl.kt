@@ -1,24 +1,39 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Offline-first repository: network → Room → StateFlow. Official APK is not modified or decompiled.
+ * Offline-first repository: network → Room → StateFlow. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.repository
 
+import com.github.kirillmorti.bilimclass.data.local.profile.BellStore
+import com.github.kirillmorti.bilimclass.domain.usecase.applyBells
+import androidx.room.withTransaction
+import com.github.kirillmorti.bilimclass.core.util.parseDateOrNull
 import com.github.kirillmorti.bilimclass.data.local.db.AppDatabase
 import com.github.kirillmorti.bilimclass.data.local.db.HomeworkEntity
+import com.github.kirillmorti.bilimclass.data.local.profile.CustomScheduleStore
 import com.github.kirillmorti.bilimclass.data.local.secure.SessionManager
 import com.github.kirillmorti.bilimclass.data.mapper.toDomain
 import com.github.kirillmorti.bilimclass.data.mapper.toEntity
 import com.github.kirillmorti.bilimclass.data.mapper.toLessonEntities
 import com.github.kirillmorti.bilimclass.data.remote.BilimClassApi
 import com.github.kirillmorti.bilimclass.data.remote.dto.LoginRequestDto
+import com.github.kirillmorti.bilimclass.domain.model.CustomLesson
+import com.github.kirillmorti.bilimclass.domain.model.CustomScheduleMode
 import com.github.kirillmorti.bilimclass.domain.model.Lesson
 import com.github.kirillmorti.bilimclass.domain.model.Mark
 import com.github.kirillmorti.bilimclass.domain.model.SessionInfo
 import com.github.kirillmorti.bilimclass.domain.repository.BilimClassRepository
+import com.github.kirillmorti.bilimclass.domain.usecase.mergeCustomLessons
+import com.github.kirillmorti.bilimclass.domain.usecase.weekTemplate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -28,10 +43,42 @@ class BilimClassRepositoryImpl(
     private val api: BilimClassApi,
     private val db: AppDatabase,
     private val session: SessionManager,
+    private val customSchedule: CustomScheduleStore,
+    private val bells: BellStore,
 ) : BilimClassRepository {
 
-    override fun observeLessons(): Flow<List<Lesson>> =
-        db.lessonDao().observeAll().map { list -> list.map { it.toDomain() } }
+    override fun observeLessons(): Flow<List<Lesson>> = combine(
+        db.lessonDao().observeAll().map { list -> list.map { it.toDomain() } },
+        observeCustomLessons(),
+        customSchedule.mode,
+        bells.settings,
+    ) { server, custom, mode, bell -> mergeCustomLessons(applyBells(server, bell), custom, mode, LocalDate.now()) }
+
+    override fun observeCustomLessons(): Flow<List<CustomLesson>> =
+        db.customLessonDao().observeAll().map { list -> list.mapNotNull { it.toDomain() } }
+
+    override fun customScheduleMode(): StateFlow<CustomScheduleMode> = customSchedule.mode
+    override fun setCustomScheduleMode(mode: CustomScheduleMode) = customSchedule.setMode(mode)
+
+    override suspend fun saveCustomLesson(lesson: CustomLesson) =
+        db.customLessonDao().upsert(listOf(lesson.toEntity()))
+
+    override suspend fun deleteCustomLesson(id: String) = db.customLessonDao().deleteById(id)
+
+    override suspend fun copyWeekToCustom(monday: LocalDate): Int {
+        val week = db.lessonDao()
+            .observeRange(monday.toString(), monday.plusDays(6).toString())
+            .first()
+            .map { it.toDomain() }
+        val template = weekTemplate(week)
+        if (template.isNotEmpty()) {
+            db.withTransaction {
+                db.customLessonDao().deleteWeekly()
+                db.customLessonDao().upsert(template.map { it.toEntity() })
+            }
+        }
+        return template.size
+    }
 
     override fun observeMarks(): Flow<List<Mark>> =
         db.markDao().observeAll().map { list -> list.map { it.toDomain() } }
@@ -48,11 +95,20 @@ class BilimClassRepositoryImpl(
         val lessons = api.schedule(fromRaw, toRaw).pickDays().toLessonEntities()
         val marks = api.marks(fromRaw, toRaw).pickMarks().map { (key, dto) -> dto.toEntity(key) }
 
-        db.lessonDao().upsertAll(lessons)
-        db.markDao().upsertAll(marks)
-        // В Room даты лежат в ISO (yyyy-MM-dd), а fromRaw — dd.MM.yyyy.
-        db.lessonDao().deleteOlderThan(from.format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE))
-        if (marks.isNotEmpty()) db.markDao().deleteExcept(marks.map { it.scheduleUuid })
+        db.withTransaction {
+            // Непустую неделю заменяем целиком, чтобы отменённые уроки не висели в кэше.
+            // Пустую не трогаем: сервер иногда временно отдаёт расписание без уроков.
+            lessons.mapNotNull { parseDateOrNull(it.date)?.with(DayOfWeek.MONDAY) }.distinct().forEach { monday ->
+                db.lessonDao().deleteRange(monday.toString(), monday.plusDays(6).toString())
+            }
+            db.lessonDao().upsertAll(lessons)
+            // В Room даты лежат в ISO (yyyy-MM-dd), а fromRaw — dd.MM.yyyy.
+            db.lessonDao().deleteOlderThan(from.toString())
+            if (marks.isNotEmpty()) {
+                db.markDao().clear()
+                db.markDao().upsertAll(marks)
+            }
+        }
         // С cached данными работает весь UI, даже если следующая sync упадёт.
     }
 
@@ -119,6 +175,7 @@ class BilimClassRepositoryImpl(
                 studentSchoolUuid = profile.studentSchoolUuid() ?: session.studentSchoolUuid(),
                 studentGroupUuid = profile.studentGroupUuid() ?: session.studentGroupUuid(),
                 chatToken = profile.chatTokenValue() ?: session.chatToken(),
+                studentGroupUuids = profile.allStudentGroupUuids(),
             )
             session.saveProfile(
                 displayName = profile.displayName(),
@@ -130,6 +187,13 @@ class BilimClassRepositoryImpl(
 
     override suspend fun logout() {
         session.clear()
+        // Иначе встроенный сайт остался бы открыт под прежним аккаунтом.
+        withContext(Dispatchers.Main) {
+            runCatching {
+                android.webkit.CookieManager.getInstance().removeAllCookies(null)
+                android.webkit.WebStorage.getInstance().deleteAllData()
+            }
+        }
         db.lessonDao().clear()
         db.markDao().clear()
         db.homeworkDao().clear()
@@ -140,6 +204,7 @@ class BilimClassRepositoryImpl(
         db.markDao().clear()
         db.homeworkDao().clear()
         db.bookDao().clear()
+        db.customLessonDao().clear()
     }
 
     override suspend fun setHomeworkDone(uuid: String, done: Boolean) {

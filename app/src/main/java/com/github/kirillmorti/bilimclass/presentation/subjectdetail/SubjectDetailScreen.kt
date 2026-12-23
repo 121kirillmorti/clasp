@@ -1,7 +1,7 @@
 /*
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
- * Subject detail matching Clasp Figma specification. Official APK untouched.
+ * Subject detail matching Clasp Figma specification. Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.presentation.subjectdetail
 

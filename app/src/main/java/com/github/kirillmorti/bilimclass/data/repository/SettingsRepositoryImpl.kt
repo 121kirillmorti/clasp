@@ -2,11 +2,12 @@
  * BilimClass Unofficial Android Client
  * Developer: Кирилл (121kirillmorti) — https://github.com/121kirillmorti
  * Theme settings (system / light / dark / AMOLED, text scale, shape style).
- * Official APK is not modified or decompiled.
+ * Contains no code from the official app.
  */
 package com.github.kirillmorti.bilimclass.data.repository
 
 import android.content.Context
+import com.github.kirillmorti.bilimclass.core.designsystem.AccentTheme
 import com.github.kirillmorti.bilimclass.core.designsystem.AppShapeStyle
 import com.github.kirillmorti.bilimclass.core.designsystem.ThemeMode
 import com.github.kirillmorti.bilimclass.core.designsystem.ThemeSettings
@@ -30,6 +31,8 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
                     prefs.getString(KEY_SHAPE_STYLE, AppShapeStyle.EXPRESSIVE.name) ?: AppShapeStyle.EXPRESSIVE.name,
                 )
             }.getOrDefault(AppShapeStyle.EXPRESSIVE),
+            accent = AccentTheme.entries.firstOrNull { it.name == prefs.getString(KEY_ACCENT, null) }
+                ?: AccentTheme.BLOSSOM,
         ),
     )
 
@@ -56,7 +59,13 @@ class SettingsRepositoryImpl(context: Context) : SettingsRepository {
         _settings.update { it.copy(shapeStyle = style) }
     }
 
+    override suspend fun setAccent(accent: AccentTheme) {
+        prefs.edit().putString(KEY_ACCENT, accent.name).apply()
+        _settings.update { it.copy(accent = accent) }
+    }
+
     private companion object {
+        const val KEY_ACCENT = "accent"
         const val KEY_MODE = "theme_mode"
         const val KEY_AMOLED = "amoled"
         const val KEY_TEXT_SCALE = "text_scale"
